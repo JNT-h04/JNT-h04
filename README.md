@@ -1,13 +1,13 @@
 <!-- The images in assets/ are drawn by scripts/build.py. Edit the script, not the SVGs. Re-run it to refresh the LeetCode numbers. -->
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/?view=pro">
+  <a href="https://jnt-h04.github.io/janit-portfolio/">
     <img src="assets/title.svg" width="100%" alt="Arcade title screen: JANIT B, AI / ML Engineer. Turning trained models into things people can use." />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/?view=pro"><img src="https://img.shields.io/badge/PLAY-portfolio-3df2ff?style=for-the-badge&labelColor=0b0820" alt="Portfolio" /></a>
+  <a href="https://jnt-h04.github.io/janit-portfolio/"><img src="https://img.shields.io/badge/PLAY-portfolio-3df2ff?style=for-the-badge&labelColor=0b0820" alt="Portfolio" /></a>
   <a href="https://jnt-h04.github.io/janit-portfolio/Janit_B_Resume.pdf"><img src="https://img.shields.io/badge/LOAD-résumé-ffd23f?style=for-the-badge&labelColor=0b0820" alt="Résumé" /></a>
   <a href="https://linkedin.com/in/janit2006"><img src="https://img.shields.io/badge/LINK-linkedin-ff3d7f?style=for-the-badge&labelColor=0b0820" alt="LinkedIn" /></a>
   <a href="mailto:janit.b2006@gmail.com"><img src="https://img.shields.io/badge/SEND-email-5cff8d?style=for-the-badge&labelColor=0b0820" alt="Email" /></a>
@@ -23,12 +23,12 @@
 <img src="assets/banner-quests.svg" width="100%" alt="Quest log" />
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/book-summarizer?view=pro"><img src="assets/quest-lexicon.svg" width="49%" alt="Quest 01, LEXICON: book summarizer. Live." /></a>
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/crack-severity?view=pro"><img src="assets/quest-fracture.svg" width="49%" alt="Quest 02, FRACTURE: crack severity, 96.9% validation accuracy on 30,015 images. Live." /></a>
+  <a href="https://jnt-h04.github.io/janit-portfolio/projects/book-summarizer"><img src="assets/quest-lexicon.svg" width="49%" alt="Quest 01, LEXICON: book summarizer. Live." /></a>
+  <a href="https://jnt-h04.github.io/janit-portfolio/projects/crack-severity"><img src="assets/quest-fracture.svg" width="49%" alt="Quest 02, FRACTURE: crack severity, 96.9% validation accuracy on 30,015 images. Live." /></a>
 </p>
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/alzheimer-xai?view=pro"><img src="assets/quest-cortex.svg" width="49%" alt="Quest 03, CORTEX: Alzheimer MRI. Caught a leaky 99% split; honest result 60.2% slice, 81.5% patient. In maintenance." /></a>
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/meeting-assistant?view=pro"><img src="assets/quest-echo.svg" width="49%" alt="Quest 04, ECHO: meeting assistant with speaker-labelled minutes. Live." /></a>
+  <a href="https://jnt-h04.github.io/janit-portfolio/projects/alzheimer-xai"><img src="assets/quest-cortex.svg" width="49%" alt="Quest 03, CORTEX: Alzheimer MRI. Caught a leaky 99% split; honest result 60.2% slice, 81.5% patient. In maintenance." /></a>
+  <a href="https://jnt-h04.github.io/janit-portfolio/projects/meeting-assistant"><img src="assets/quest-echo.svg" width="49%" alt="Quest 04, ECHO: meeting assistant with speaker-labelled minutes. Live." /></a>
 </p>
 
 <p align="center"><sub>The demos run on a free server that naps when nobody is playing. The first one can take about a minute to wake up.</sub></p>
@@ -90,7 +90,7 @@
 </p>
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/?view=pro">
+  <a href="https://jnt-h04.github.io/janit-portfolio/">
     <img src="assets/continue.svg" width="100%" alt="Continue? Insert coin: play my portfolio" />
   </a>
 </p>
