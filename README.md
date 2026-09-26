@@ -1,4 +1,4 @@
-<!-- The images in assets/ are drawn by scripts/build.py. Edit the script, not the SVGs. -->
+<!-- The images in assets/ are drawn by scripts/build.py. Edit the script, not the SVGs. Re-run it to refresh the LeetCode numbers. -->
 
 <p align="center">
   <a href="https://jnt-h04.github.io/janit-portfolio/?view=pro">
@@ -55,6 +55,16 @@
   <img src="https://img.shields.io/badge/Hugging_Face-0b0820?style=flat-square" alt="Hugging Face" />
   <img src="https://img.shields.io/badge/ONNX_Runtime-0b0820?style=flat-square" alt="ONNX Runtime" />
   <img src="https://img.shields.io/badge/Pytest-0b0820?style=flat-square" alt="Pytest" />
+</p>
+
+<br />
+
+<img src="assets/banner-arena.svg" width="100%" alt="Practice arena" />
+
+<p align="center">
+  <a href="https://leetcode.com/u/pjcBMiFuS9/">
+    <img src="assets/arena.svg" width="100%" alt="LeetCode: 54 solved. 19 easy, 26 medium, 9 hard. 65% medium or hard." />
+  </a>
 </p>
 
 <br />

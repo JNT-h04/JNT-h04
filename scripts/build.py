@@ -8,7 +8,10 @@ fonts or images: an SVG shown on GitHub cannot load them, so the lettering is
 drawn from a 5x7 pixel font defined below.
 """
 
+import json
 import random
+import urllib.request
+from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -419,6 +422,77 @@ def continue_svg() -> str:
     return frame(W, H, body, style, PINK)
 
 
+# ---------------------------------------------------------------- practice arena
+LEETCODE_USER = "pjcBMiFuS9"
+CACHE = Path(__file__).resolve().parent / "leetcode.json"
+
+
+def leetcode_stats() -> dict:
+    """Solved counts straight from LeetCode, cached so a build works offline.
+
+    Rank is deliberately not shown: it mostly tracks the total count, and the
+    difficulty mix says more about the solving.
+    """
+    query = '{matchedUser(username:"%s"){submitStatsGlobal{acSubmissionNum{difficulty count}}}}' % LEETCODE_USER
+    req = urllib.request.Request(
+        "https://leetcode.com/graphql",
+        data=json.dumps({"query": query}).encode(),
+        # LeetCode refuses urllib's default User-Agent with a 403.
+        headers={"Content-Type": "application/json", "Referer": "https://leetcode.com", "User-Agent": "Mozilla/5.0"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as res:
+            rows = json.load(res)["data"]["matchedUser"]["submitStatsGlobal"]["acSubmissionNum"]
+        stats = {r["difficulty"].lower(): r["count"] for r in rows}
+        stats["as_of"] = date.today().strftime("%d %b %Y").upper()
+        CACHE.write_text(json.dumps(stats, indent=1))
+    except Exception as exc:  # offline: keep the last numbers we saw
+        print(f"leetcode unreachable ({exc}); using {CACHE.name}")
+        stats = json.loads(CACHE.read_text())
+    return stats
+
+
+def arena_svg() -> str:
+    W, H = 900, 250
+    st = leetcode_stats()
+    easy, medium, hard, total = st["easy"], st["medium"], st["hard"], st["all"]
+    tough = round(100 * (medium + hard) / total) if total else 0
+    top = max(easy, medium, hard, 1)
+    bar_x, bar_w = 290, 270
+    style = """
+  .sweep { animation: sweep 3.5s ease-in-out infinite; }
+  @keyframes sweep { 0% { transform: translateX(-60px); opacity: 0; } 20% { opacity: .55; } 60%,100% { transform: translateX(360px); opacity: 0; } }
+  .big { animation: pulse 2.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .75; } }
+"""
+    bars = []
+    for i, (label, n, colour) in enumerate([("EASY", easy, GREEN), ("MEDIUM", medium, YELLOW), ("HARD", hard, PINK)]):
+        y = 62 + i * 46
+        w = max(8, bar_w * n / top)
+        bars.append(pixel_text(label, 196, y + 4, 2.4, colour))
+        bars.append(f'<rect x="{bar_x}" y="{y}" width="{bar_w}" height="24" fill="none" stroke="{DIM}" stroke-width="2" opacity="0.5"/>')
+        # blocky segments, like a health bar
+        seg = 12
+        for sx in range(0, int(w) - 4, seg):
+            bars.append(f'<rect x="{bar_x + 4 + sx}" y="{y + 4}" width="{min(seg - 3, w - 8 - sx)}" height="16" fill="{colour}"/>')
+        bars.append(f'<clipPath id="b{i}"><rect x="{bar_x}" y="{y}" width="{w}" height="24"/></clipPath>')
+        bars.append(f'<g clip-path="url(#b{i})"><rect class="sweep" style="animation-delay:{i * 0.4}s" x="{bar_x}" y="{y}" width="40" height="24" fill="#fff"/></g>')
+        bars.append(pixel_text(str(n), bar_x + bar_w + 18, y + 4, 2.4, colour))
+    body = f"""
+{pixel_text("LEETCODE", 36, 30, 2.4, DIM)}
+<g class="big">{pixel_text(str(total), 36, 70, 9, CYAN)}</g>
+{pixel_text("SOLVED", 36, 146, 3, CYAN)}
+{''.join(bars)}
+{pixel_text("BOSS KILLS: " + str(hard), 680, 70, 2, PINK)}
+{pixel_text(str(tough) + "% MED+HARD", 680, 100, 2, YELLOW)}
+{pixel_text(str(medium) + " MEDIUMS", 680, 130, 2, GREEN)}
+<rect x="36" y="{H - 58}" width="{W - 72}" height="1" fill="{DIM}" opacity="0.4"/>
+{pixel_text("UPDATED " + st["as_of"], 36, H - 42, 2, DIM)}
+{pixel_text("VIEW PROFILE ►", W - 36 - text_width("VIEW PROFILE ►", 2), H - 42, 2, VIOLET, "blink")}
+"""
+    return frame(W, H, body, style, VIOLET)
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     files = {
@@ -430,6 +504,7 @@ def main() -> None:
         "banner-guild.svg": banner_svg("JOIN MY PARTY", PINK),
         "character.svg": character_svg(),
         "continue.svg": continue_svg(),
+        "arena.svg": arena_svg(),
     }
     for q in QUESTS:
         files[f"quest-{q['code'].lower()}.svg"] = quest_svg(q)
