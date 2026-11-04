@@ -420,7 +420,7 @@ def continue_svg() -> str:
 
 
 # ---------------------------------------------------------------- practice arena
-LEETCODE_USER = "pjcBMiFuS9"
+LEETCODE_USER = "janit2006"
 CACHE = Path(__file__).resolve().parent / "leetcode.json"
 
 

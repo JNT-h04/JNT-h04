@@ -55,7 +55,7 @@
 <img src="assets/banner-arena.svg" width="100%" alt="Practice arena" />
 
 <p align="center">
-  <a href="https://leetcode.com/u/pjcBMiFuS9/">
+  <a href="https://leetcode.com/u/janit2006/">
     <img src="assets/arena.svg" width="100%" alt="LeetCode: 54 solved. 19 easy, 26 medium, 9 hard. 65% medium or hard." />
   </a>
 </p>
