@@ -1,21 +1,17 @@
 <!-- The images in assets/ are drawn by scripts/build.py. Edit the script, not the SVGs. Re-run it to refresh the LeetCode numbers. -->
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/">
-    <img src="assets/title.svg" width="100%" alt="Arcade title screen: JANIT B, AI / ML Engineer. Turning trained models into things people can use." />
-  </a>
+  <img src="assets/title.svg" width="100%" alt="Arcade title screen: JANIT B, AI / ML Engineer. Turning trained models into things people can use." />
 </p>
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/"><img src="https://img.shields.io/badge/PLAY-portfolio-3df2ff?style=for-the-badge&labelColor=0b0820" alt="Portfolio" /></a>
-  <a href="https://jnt-h04.github.io/janit-portfolio/Janit_B_Resume.pdf"><img src="https://img.shields.io/badge/LOAD-résumé-ffd23f?style=for-the-badge&labelColor=0b0820" alt="Résumé" /></a>
   <a href="https://linkedin.com/in/janit2006"><img src="https://img.shields.io/badge/LINK-linkedin-ff3d7f?style=for-the-badge&labelColor=0b0820" alt="LinkedIn" /></a>
   <a href="mailto:janit.b2006@gmail.com"><img src="https://img.shields.io/badge/SEND-email-5cff8d?style=for-the-badge&labelColor=0b0820" alt="Email" /></a>
 </p>
 
 <p align="center">
   Final-year CSE (AI &amp; ML) at VIT Chennai. I build the whole thing: data, model, API and the page you use it on,<br />
-  and I report where it falls short. Every quest below is a live demo you can play in the browser.
+  and I report where it falls short. Every quest below links to its code.
 </p>
 
 <br />
@@ -23,15 +19,12 @@
 <img src="assets/banner-quests.svg" width="100%" alt="Quest log" />
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/book-summarizer"><img src="assets/quest-lexicon.svg" width="49%" alt="Quest 01, LEXICON: book summarizer. Live." /></a>
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/crack-severity"><img src="assets/quest-fracture.svg" width="49%" alt="Quest 02, FRACTURE: crack severity, 96.9% validation accuracy on 30,015 images. Live." /></a>
+  <a href="https://github.com/JNT-h04/BookSummary"><img src="assets/quest-lexicon.svg" width="49%" alt="Quest 01, LEXICON: book summarizer. Chapter summaries, key insights and flashcards from a PDF book." /></a>
+  <a href="https://github.com/JNT-h04/structural-crack-detection"><img src="assets/quest-fracture.svg" width="49%" alt="Quest 02, FRACTURE: crack severity, 96.9% validation accuracy on 30,015 images." /></a>
 </p>
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/alzheimer-xai"><img src="assets/quest-cortex.svg" width="49%" alt="Quest 03, CORTEX: Alzheimer MRI. Caught a leaky 99% split; honest result 60.2% slice, 81.5% patient. In maintenance." /></a>
-  <a href="https://jnt-h04.github.io/janit-portfolio/projects/meeting-assistant"><img src="assets/quest-echo.svg" width="49%" alt="Quest 04, ECHO: meeting assistant with speaker-labelled minutes. Live." /></a>
+  <a href="https://github.com/JNT-h04/ai-meeting-assistant"><img src="assets/quest-echo.svg" width="49%" alt="Quest 03, ECHO: meeting assistant. Speaker-labelled transcript and summary with Whisper, pyannote and BART." /></a>
 </p>
-
-<p align="center"><sub>The demos run on a free server that naps when nobody is playing. The first one can take about a minute to wake up.</sub></p>
 
 <br />
 
@@ -69,19 +62,6 @@
 
 <br />
 
-<details>
-<summary><b>🕹️ Cheat codes</b> (things hidden in my portfolio)</summary>
-<br />
-
-- Press <kbd>`</kbd> anywhere on the casual side to open a sandboxed terminal. Try `help`, `whoami` or `resume`.
-- The site comes in two skins, one engine: a clean recruiter view and a cyberpunk one. Pick at the front door.
-- Every demo shows a **What I measured** panel with the real timings of *your* run: model time, network time, and which model answered.
-- The CORTEX page shows the 99% accuracy I *didn't* ship, and why.
-
-</details>
-
-<br />
-
 <img src="assets/banner-guild.svg" width="100%" alt="Join my party" />
 
 <p align="center">
@@ -90,7 +70,7 @@
 </p>
 
 <p align="center">
-  <a href="https://jnt-h04.github.io/janit-portfolio/">
-    <img src="assets/continue.svg" width="100%" alt="Continue? Insert coin: play my portfolio" />
+  <a href="mailto:janit.b2006@gmail.com">
+    <img src="assets/continue.svg" width="100%" alt="Continue? Insert coin: send me an email" />
   </a>
 </p>

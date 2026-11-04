@@ -293,27 +293,26 @@ def banner_svg(label: str, colour: str) -> str:
 
 
 # ---------------------------------------------------------------- quest cards
+# Each card links to the project's own repository, so the text describes what
+# that repository contains.
 QUESTS = [
-    dict(n="01", code="LEXICON", title="Book Summarizer", colour=CYAN, live=True,
-         lines=["Upload a PDF, DOCX or EPUB book. It is split", "into chapters and each summary streams in", "as it is written, with flashcards."],
-         loot="LOOT: Gemini · FastAPI · streaming"),
-    dict(n="02", code="FRACTURE", title="Crack Severity", colour=ORANGE, live=True,
-         lines=["Photo of a concrete crack in, severity,", "likely cause and repair advice out.", "Served as ONNX on a free CPU."],
+    dict(n="01", code="LEXICON", title="Book Summarizer", colour=CYAN,
+         lines=["Upload a PDF book. It is split into", "chapters, and each one gets a summary,", "key insights and flashcards."],
+         loot="LOOT: Gemini · PyMuPDF · Streamlit"),
+    dict(n="02", code="FRACTURE", title="Crack Severity", colour=ORANGE,
+         lines=["Photo of a concrete crack in: severity", "from a fine-tuned ResNet50, plus age,", "angle and likely cause from classic CV."],
          loot="SCORE: 96.9% val · 30,015 images"),
-    dict(n="03", code="CORTEX", title="Alzheimer MRI (XAI)", colour=VIOLET, live=False,
-         lines=["Found the classic 99% was a leaky split:", "same patients in train and test. Honest", "patient split: 60.2% slice, 81.5% patient."],
-         loot="BOSS BEATEN: the 99% that wasn't"),
-    dict(n="04", code="ECHO", title="Meeting Assistant", colour=PINK, live=True,
-         lines=["Upload a recording, get speaker-labelled", "minutes: summary, decisions, owners.", "Runs as a background job you poll."],
-         loot="LOOT: Gemini audio · job queue"),
+    dict(n="03", code="ECHO", title="Meeting Assistant", colour=PINK,
+         lines=["Upload a meeting recording, get back a", "transcript with each line labelled by", "speaker, and a summary."],
+         loot="LOOT: Whisper · pyannote · BART"),
 ]
 
 
 def quest_svg(q: dict) -> str:
     W, H = 440, 240
     c = q["colour"]
-    status_colour = GREEN if q["live"] else YELLOW
-    status = "● LIVE" if q["live"] else "MAINTENANCE"
+    status_colour = GREEN
+    status = "SOURCE"
     style = f"""
   .glow {{ animation: glow 2.6s ease-in-out infinite; }}
   @keyframes glow {{ 0%,100% {{ opacity: .35; }} 50% {{ opacity: .9; }} }}
@@ -326,20 +325,18 @@ def quest_svg(q: dict) -> str:
     )
     status_px = 2
     status_txt = status.replace("●", "").strip()
-    status_w = text_width(status_txt, status_px) + (18 if q["live"] else 0) + 20
-    dot = f'<rect class="blink" x="{W - 24 - status_w + 10}" y="28" width="8" height="8" fill="{GREEN}"/>' if q["live"] else ""
+    status_w = text_width(status_txt, status_px) + 20
     body = f"""
 <rect class="glow" x="10" y="10" width="{W - 20}" height="{H - 20}" rx="10" fill="none" stroke="{c}" stroke-width="2"/>
 {pixel_text(f"QUEST {q['n']}", 24, 26, 2, DIM)}
 <rect x="{W - 24 - status_w}" y="20" width="{status_w}" height="24" rx="4" fill="none" stroke="{status_colour}" stroke-width="2"/>
-{dot}
-{pixel_text(status_txt, W - 24 - status_w + (26 if q['live'] else 10), 26, status_px, status_colour)}
+{pixel_text(status_txt, W - 24 - status_w + 10, 26, status_px, status_colour)}
 {pixel_text(q["code"], 24, 52, 4, c)}
 <text x="24" y="102" font-size="13.5" fill="{DIM}">{escape(q["title"])}</text>
 {body_lines}
 <rect x="24" y="190" width="{W - 48}" height="2" fill="{c}" opacity="0.4"/>
 <text x="24" y="216" font-size="12.5" fill="{YELLOW}">{escape(q["loot"])}</text>
-<g class="cta">{pixel_text("PLAY ►" if q["live"] else "READ ►", W - 24 - text_width("PLAY ►", 2), 206, 2, c)}</g>
+<g class="cta">{pixel_text("CODE ►", W - 24 - text_width("CODE ►", 2), 206, 2, c)}</g>
 """
     return frame(W, H, body, style, c)
 
@@ -358,11 +355,11 @@ def character_svg() -> str:
     ]
     achievements = [
         ("LEAK HUNTER", "Caught a 99% score caused by a leaky split", PINK),
-        ("SHIPPER", "4 ML models behind one live website", CYAN),
+        ("SHIPPER", "Models taken from notebook to working app", CYAN),
         ("FEATHERWEIGHT", "TensorFlow to ONNX: ~600 MB runtime to ~50 MB", ORANGE),
         ("TEST GRINDER", "57 backend tests passing", GREEN),
         ("REAL CUSTOMERS", "AI voice agent live for e-commerce clients", YELLOW),
-        ("HONEST REPORTER", "Every demo lists where the model falls short", VIOLET),
+        ("HONEST REPORTER", "Reports where each model falls short", VIOLET),
     ]
     style = f"""
   text {{ font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace; }}
@@ -412,7 +409,7 @@ def continue_svg() -> str:
   @keyframes coin { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 """
     coin = [".yyy.", "yyyyy", "yy.yy", "yy.yy", "yy.yy", "yyyyy", ".yyy."]
-    cta = "INSERT COIN ► PLAY MY PORTFOLIO"
+    cta = "INSERT COIN ► SEND ME AN EMAIL"
     body = f"""
 {centred("CONTINUE?", W / 2 - 60, 46, 6, CYAN)}
 {digits}
