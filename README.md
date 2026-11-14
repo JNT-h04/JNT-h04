@@ -24,6 +24,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/JNT-h04/ai-meeting-assistant"><img src="assets/quest-echo.svg" width="49%" alt="Quest 03, ECHO: meeting assistant. Speaker-labelled transcript and summary with Whisper, pyannote and BART." /></a>
+  <a href="https://github.com/JNT-h04/fraud-detection-xgboost-lightgbm"><img src="assets/quest-sentinel.svg" width="49%" alt="Quest 04, SENTINEL: credit-card fraud detection with XGBoost and LightGBM. PR-AUC 0.798 and 90% precision on a later time period." /></a>
 </p>
 
 <br />
@@ -47,6 +48,8 @@
   <img src="https://img.shields.io/badge/Whisper-0b0820?style=flat-square" alt="Whisper" />
   <img src="https://img.shields.io/badge/Hugging_Face-0b0820?style=flat-square" alt="Hugging Face" />
   <img src="https://img.shields.io/badge/ONNX_Runtime-0b0820?style=flat-square" alt="ONNX Runtime" />
+  <img src="https://img.shields.io/badge/XGBoost-0b0820?style=flat-square" alt="XGBoost" />
+  <img src="https://img.shields.io/badge/LightGBM-0b0820?style=flat-square" alt="LightGBM" />
   <img src="https://img.shields.io/badge/Pytest-0b0820?style=flat-square" alt="Pytest" />
 </p>
 

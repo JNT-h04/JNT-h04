@@ -305,6 +305,9 @@ QUESTS = [
     dict(n="03", code="ECHO", title="Meeting Assistant", colour=PINK,
          lines=["Upload a meeting recording, get back a", "transcript with each line labelled by", "speaker, and a summary."],
          loot="LOOT: Whisper · pyannote · BART"),
+    dict(n="04", code="SENTINEL", title="Fraud Detection", colour=VIOLET,
+         lines=["Flags card fraud in 284,807 real", "transactions with XGBoost and LightGBM,", "tested on a later time period."],
+         loot="SCORE: PR-AUC 0.798 · 90% precision"),
 ]
 
 
