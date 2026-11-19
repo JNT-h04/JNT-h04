@@ -308,6 +308,9 @@ QUESTS = [
     dict(n="04", code="SENTINEL", title="Fraud Detection", colour=VIOLET,
          lines=["Flags card fraud in 284,807 real", "transactions with XGBoost and LightGBM,", "tested on a later time period."],
          loot="SCORE: PR-AUC 0.798 · 90% precision"),
+    dict(n="05", code="FORESIGHT", title="Pharma Sales Forecasting", colour=GREEN,
+         lines=["Forecasts a pharmacy's weekly sales of", "8 drug groups a month ahead, comparing", "6 models on a held-out year, no leakage."],
+         loot="LOOT: XGBoost · Prophet · ETS · pytest"),
 ]
 
 
