@@ -210,7 +210,7 @@ def title_svg() -> str:
     title_y = 64
     hero_colours = {"k": "#2b1a12", "s": "#f1c27d", "e": "#101010", "c": CYAN, "b": "#3b3b8f"}
     hero_x, ground = 170, 350
-    tagline = "> TURNING TRAINED MODELS INTO THINGS PEOPLE CAN USE_"
+    tagline = "> FROM RAW DATA TO WORKING ML SYSTEMS_"
     tag_px = 2
     tag_w = text_width(tagline, tag_px)
     # one width per typed character, then hold the full line for a while
@@ -241,7 +241,7 @@ def title_svg() -> str:
 """
     hud = (
         pixel_text("P1 JANIT_B", 24, 22, 2.4, CYAN)
-        + centred("HI-SCORE 96.9", W / 2, 22, 2.4, YELLOW)
+        + centred("HI-SCORE 99.0", W / 2, 22, 2.4, YELLOW)
         + pixel_text("LIVES ♥♥♥", W - 24 - text_width("LIVES ♥♥♥", 2.4), 22, 2.4, PINK)
     )
     body = f"""
@@ -296,21 +296,21 @@ def banner_svg(label: str, colour: str) -> str:
 # Each card links to the project's own repository, so the text describes what
 # that repository contains.
 QUESTS = [
-    dict(n="01", code="LEXICON", title="Book Summarizer", colour=CYAN,
-         lines=["Upload a PDF book. It is split into", "chapters, and each one gets a summary,", "key insights and flashcards."],
-         loot="LOOT: Gemini · PyMuPDF · Streamlit"),
-    dict(n="02", code="FRACTURE", title="Crack Severity", colour=ORANGE,
-         lines=["Photo of a concrete crack in: severity", "from a fine-tuned ResNet50, plus age,", "angle and likely cause from classic CV."],
-         loot="SCORE: 96.9% val · 30,015 images"),
-    dict(n="03", code="ECHO", title="Meeting Assistant", colour=PINK,
-         lines=["Upload a meeting recording, get back a", "transcript with each line labelled by", "speaker, and a summary."],
-         loot="LOOT: Whisper · pyannote · BART"),
-    dict(n="04", code="SENTINEL", title="Fraud Detection", colour=VIOLET,
+    dict(n="01", code="ECHO", title="Meeting Assistant", colour=PINK,
+         lines=["Meeting recording in: who said what, the", "decisions and action items, each linked", "to the moment it was said. Open models."],
+         loot="SCORE: 99.0% vs Gemini 81.6%"),
+    dict(n="02", code="SENTINEL", title="Fraud Detection", colour=VIOLET,
          lines=["Flags card fraud in 284,807 real", "transactions with XGBoost and LightGBM,", "tested on a later time period."],
          loot="SCORE: PR-AUC 0.798 · 90% precision"),
-    dict(n="05", code="FORESIGHT", title="Pharma Sales Forecasting", colour=GREEN,
+    dict(n="03", code="FORESIGHT", title="Pharma Sales Forecasting", colour=GREEN,
          lines=["Forecasts a pharmacy's weekly sales of", "8 drug groups a month ahead, comparing", "6 models on a held-out year, no leakage."],
          loot="LOOT: XGBoost · Prophet · ETS · pytest"),
+    dict(n="04", code="FRACTURE", title="Crack Severity", colour=ORANGE,
+         lines=["Photo of a concrete crack in: severity", "from a fine-tuned ResNet50, plus age,", "angle and likely cause from classic CV."],
+         loot="SCORE: 96.9% val · 30,015 images"),
+    dict(n="05", code="LEXICON", title="Book Summarizer", colour=CYAN,
+         lines=["Upload a PDF book. It is split into", "chapters, and each one gets a summary,", "key insights and flashcards."],
+         loot="LOOT: Gemini · PyMuPDF · Streamlit"),
 ]
 
 
@@ -360,12 +360,12 @@ def character_svg() -> str:
         ("SPAWN", "Salem, Tamil Nadu, India"),
     ]
     achievements = [
-        ("LEAK HUNTER", "Caught a 99% score caused by a leaky split", PINK),
-        ("SHIPPER", "Models taken from notebook to working app", CYAN),
-        ("FEATHERWEIGHT", "TensorFlow to ONNX: ~600 MB runtime to ~50 MB", ORANGE),
-        ("TEST GRINDER", "57 backend tests passing", GREEN),
+        ("BEAT GEMINI", "Speaker accuracy 99.0% vs Gemini's 81.6%", PINK),
+        ("BUG SQUASHER", "Word-level alignment took 90.2% to 99.0%", CYAN),
+        ("LEAK HUNTER", "Time split: PR-AUC 0.798, not a leaky 0.877", ORANGE),
+        ("NO FAKE NAMES", "0 wrong speaker names: every claim checked", GREEN),
         ("REAL CUSTOMERS", "AI voice agent live for e-commerce clients", YELLOW),
-        ("HONEST REPORTER", "Reports where each model falls short", VIOLET),
+        ("TEST GRINDER", "pytest suites and CI on GitHub Actions", VIOLET),
     ]
     style = f"""
   text {{ font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace; }}
