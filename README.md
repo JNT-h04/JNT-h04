@@ -26,7 +26,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/JNT-h04/pharma-sales-forecasting"><img src="assets/quest-foresight.svg" width="49%" alt="Quest 03, FORESIGHT: pharma sales forecasting. Weekly sales of 8 drug groups forecast a month ahead, comparing 6 models on a held-out year with leakage-free walk-forward evaluation." /></a>
-  <a href="https://github.com/JNT-h04/structural-crack-detection"><img src="assets/quest-fracture.svg" width="49%" alt="Quest 04, FRACTURE: crack severity from a fine-tuned ResNet50, 96.9% validation accuracy, trained on 30,015 images." /></a>
+  <a href="https://github.com/JNT-h04/structural-crack-detection"><img src="assets/quest-fracture.svg" width="49%" alt="Quest 04, FRACTURE: crack severity from a fine-tuned ResNet50, 96.4% validation accuracy, trained on 30,000 images." /></a>
 </p>
 <p align="center">
   <a href="https://github.com/JNT-h04/BookSummary"><img src="assets/quest-lexicon.svg" width="49%" alt="Quest 05, LEXICON: book summarizer. Chapter summaries, key insights and flashcards from a PDF book." /></a>

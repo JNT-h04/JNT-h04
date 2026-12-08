@@ -307,7 +307,7 @@ QUESTS = [
          loot="LOOT: XGBoost · Prophet · ETS · pytest"),
     dict(n="04", code="FRACTURE", title="Crack Severity", colour=ORANGE,
          lines=["Photo of a concrete crack in: severity", "from a fine-tuned ResNet50, plus age,", "angle and likely cause from classic CV."],
-         loot="SCORE: 96.9% val · 30,015 images"),
+         loot="SCORE: 96.4% val · 30,000 images"),
     dict(n="05", code="LEXICON", title="Book Summarizer", colour=CYAN,
          lines=["Upload a PDF book. It is split into", "chapters, and each one gets a summary,", "key insights and flashcards."],
          loot="LOOT: Gemini · PyMuPDF · Streamlit"),
