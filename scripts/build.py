@@ -59,8 +59,8 @@ def gradient(gid: str, t: dict, x1: float, x2: float) -> str:
 
 # ---------------------------------------------------------------- voice agent
 # The header is a voice agent mid-conversation: a breathing orb ringed by
-# audio bars, ripples spreading as it speaks, and a status row cycling through
-# listening, thinking and speaking. All of it is decoration: every element is
+# audio bars, ripples spreading as it speaks, and a live voice wave under
+# the tagline. All of it is decoration: every element is
 # drawn in a visible state and the text never depends on an animation.
 
 
@@ -83,8 +83,6 @@ VOICE_STYLE = """
   @keyframes ring { from { transform: scale(1); opacity: .55; } to { transform: scale(2.3); opacity: 0; } }
   .breathe { animation: breathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
   @keyframes breathe { 50% { transform: scale(1.07); } }
-  .state { animation: state 6s steps(1) infinite; }
-  @keyframes state { 0% { opacity: 1; } 33.3%, 100% { opacity: .3; } }
 """
 
 
@@ -125,26 +123,46 @@ def header(t: dict) -> str:
     W, H = 830, 260
     rng = random.Random(7)
     cx, cy, tx = 150, 130, 292
-    states = ""
-    for i, (word, x) in enumerate((("LISTENING", tx), ("THINKING", tx + 118), ("SPEAKING", tx + 226))):
-        states += (f'<g class="state" style="animation-delay:{-6 + 2 * i}s">'
-                   f'<circle cx="{x + 4}" cy="{217}" r="4" fill="{(t["b"], t["a"], t["hard"])[i]}"/>'
-                   f'<text class="mono" x="{x + 15}" y="221.5" font-size="12" letter-spacing="2" fill="{t["text"]}">{word}</text></g>')
+    # A live voice wave under the tagline: bars bounce like speech, and a bright
+    # shimmer sweeps along them. The shimmer is a second copy of the same bars
+    # (same timings, so they move together) filled with a moving highlight.
+    wy, x0, x1 = 214, tx + 20, W - 40
+    base, shine = [], []
+    for x in range(x0, x1, 6):
+        u = (x - x0) / (x1 - x0)
+        half = 2.5 + 16 * speech_level(rng, u) * (0.4 + 0.6 * sin(pi * min(1, u * 1.15)) ** 0.6)
+        dur = rng.uniform(0.4, 1.0)
+        anim = f'style="animation-duration:{dur:.2f}s;animation-delay:{-rng.uniform(0, dur):.2f}s"'
+        bar = f'x="{x}" y="{wy - half:.1f}" width="3" height="{2 * half:.1f}" rx="1.5"'
+        base.append(f'<rect class="eqc" {bar} fill="{blend(t["a"], t["b"], u)}" {anim}/>')
+        shine.append(f'<rect class="eqc" {bar} fill="url(#shine)" {anim}/>')
+    wave = f"""
+<circle class="live" cx="{tx + 5}" cy="{wy}" r="5" fill="{t['hard']}"/>
+<circle class="live-ring" cx="{tx + 5}" cy="{wy}" r="5" fill="none" stroke="{t['hard']}" stroke-width="1.5"/>
+{''.join(base)}
+<g>{''.join(shine)}</g>"""
     style = VOICE_STYLE + """
   .blink { animation: blink 1.1s steps(2, start) infinite; }
   @keyframes blink { to { visibility: hidden; } }
+  .live { animation: live 1.6s ease-in-out infinite; }
+  @keyframes live { 50% { opacity: .35; } }
+  .live-ring { animation: ring 1.6s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 """
     body = f"""
-<defs>{gradient("g", t, tx, tx + 300)}{voice_defs(t, cx, cy)}</defs>
+<defs>{gradient("g", t, tx, tx + 300)}{voice_defs(t, cx, cy)}
+  <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="140" y2="0">
+    <stop offset="0" stop-color="{t['head']}" stop-opacity="0"/><stop offset=".5" stop-color="{t['head']}" stop-opacity=".95"/><stop offset="1" stop-color="{t['head']}" stop-opacity="0"/>
+    <animateTransform attributeName="gradientTransform" type="translate" from="{x0 - 160} 0" to="{x1 + 20} 0" dur="3.2s" repeatCount="indefinite"/>
+  </linearGradient>
+</defs>
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t['card']}" stroke="{t['faint']}"/>
 {orb(t, cx, cy, rng)}
-<text class="mono" x="{tx}" y="66" font-size="12.5" letter-spacing="2.5" fill="{t['muted']}">AI / ML ENGINEER  ·  VIT CHENNAI  ·  CLASS OF 2027</text>
+<text class="mono" x="{tx}" y="66" font-size="12.5" letter-spacing="2.5" fill="{t['muted']}">AI / ML ENGINEER  ·  VIT CHENNAI</text>
 <text class="sans" x="{tx - 3}" y="136" font-size="66" font-weight="700" letter-spacing="-2" fill="{t['text']}">Janit B<tspan class="blink" fill="url(#g)">_</tspan></text>
 <text class="sans" x="{tx}" y="172" font-size="16" fill="{t['muted']}">I build machine learning systems, from raw data to working software.</text>
-<line x1="{tx}" y1="194" x2="{W - 40}" y2="194" stroke="{t['faint']}"/>
-{states}
+{wave}
 """
-    return svg(W, H, body, style, "Janit B. AI / ML engineer, VIT Chennai, class of 2027. "
+    return svg(W, H, body, style, "Janit B. AI / ML engineer, VIT Chennai. "
                "I build machine learning systems, from raw data to working software.")
 
 

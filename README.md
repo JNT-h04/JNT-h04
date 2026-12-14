@@ -4,7 +4,7 @@
   <a href="https://jnt-h04.github.io/janit-portfolio/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
-      <img src="assets/header-light.svg" width="100%" alt="Janit B. AI / ML engineer, VIT Chennai, class of 2027. I build machine learning systems, from raw data to working software." />
+      <img src="assets/header-light.svg" width="100%" alt="Janit B. AI / ML engineer, VIT Chennai. I build machine learning systems, from raw data to working software." />
     </picture>
   </a>
 </p>
