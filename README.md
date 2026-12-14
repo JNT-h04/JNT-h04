@@ -53,7 +53,7 @@ Final-year CSE (AI &amp; ML) student at VIT Chennai. I like the part of machine 
 
 <br />
 
-Open to **AI/ML internships** and new-grad roles in ML engineering and applied AI. Happy to talk through any of these projects:
+Open to **AI/ML internships** and new-grad roles in ML engineering and applied AI. Happy to talk through any of these projects:<br />
 [email](mailto:janit.b2006@gmail.com) or [LinkedIn](https://linkedin.com/in/janit2006).
 
 <picture>
