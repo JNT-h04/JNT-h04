@@ -1,11 +1,13 @@
 <!-- The images in assets/ are drawn by scripts/build.py (a dark and a light version of each). Edit the script, not the SVGs. Re-run it to refresh the LeetCode numbers. -->
 
-<a href="https://jnt-h04.github.io/janit-portfolio/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
-    <img src="assets/header-light.svg" width="100%" alt="Janit B. AI / ML engineer, VIT Chennai, class of 2027. I build machine learning systems, from raw data to working software." />
-  </picture>
-</a>
+<p>
+  <a href="https://jnt-h04.github.io/janit-portfolio/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg" />
+      <img src="assets/header-light.svg" width="100%" alt="Janit B. AI / ML engineer, VIT Chennai, class of 2027. I build machine learning systems, from raw data to working software." />
+    </picture>
+  </a>
+</p>
 
 <p>
   <a href="https://jnt-h04.github.io/janit-portfolio/"><b>Portfolio</b></a> &nbsp;·&nbsp;

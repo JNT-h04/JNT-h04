@@ -18,7 +18,6 @@ import random
 import urllib.request
 from datetime import date
 from html import escape
-from math import exp
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
@@ -31,9 +30,9 @@ MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mo
 # GitHub's own greys, plus one gradient accent.
 THEMES = {
     "dark": dict(text="#e6edf3", muted="#8d96a0", faint="#30363d", card="#161b22",
-                 a="#a78bfa", b="#22d3ee", easy="#22d3ee", medium="#a78bfa", hard="#f472b6"),
+                 a="#a78bfa", b="#22d3ee", head="#ffffff", easy="#22d3ee", medium="#a78bfa", hard="#f472b6"),
     "light": dict(text="#1f2328", muted="#59636e", faint="#d1d9e0", card="#f6f8fa",
-                  a="#7c3aed", b="#0891b2", easy="#0891b2", medium="#7c3aed", hard="#db2777"),
+                  a="#7c3aed", b="#0891b2", head="#67e8f9", easy="#0891b2", medium="#7c3aed", hard="#db2777"),
 }
 
 BASE_STYLE = f"""
@@ -57,55 +56,124 @@ def gradient(gid: str, t: dict, x1: float, x2: float) -> str:
     )
 
 
-def wave_bars(width: int, centre: float, max_half: float, step: int, seed: int) -> str:
-    """A speech-like waveform: bursts of syllables separated by short pauses."""
-    rng = random.Random(seed)
-    bursts = [(0.08, 0.05), (0.2, 0.07), (0.34, 0.04), (0.47, 0.08), (0.62, 0.05), (0.75, 0.07), (0.9, 0.05)]
-    bars = []
-    for x in range(0, width, step):
-        u = x / width
-        env = max(exp(-((u - c) / s) ** 2) for c, s in bursts)
-        half = 1.5 + max_half * env * (0.45 + 0.55 * rng.random())
-        bars.append(f'<rect x="{x}" y="{centre - half:.1f}" width="3" height="{2 * half:.1f}" rx="1.5"/>')
-    return "".join(bars)
+# ---------------------------------------------------------------- signal grid
+# The header and footer are a grid of faint lines that light pulses race along,
+# like data on a circuit board. Crossings flicker like activations and a few
+# cells glow and fade like an attention map. All of it is decoration: the text
+# never depends on an animation.
+CELL = 26
+
+
+def grid_lines(W: int, H: int, t: dict) -> tuple[list[float], list[float], str]:
+    xs = [(W - (W // CELL - 1) * CELL) / 2 + k * CELL for k in range(W // CELL)]
+    ys = [(H - (H // CELL - 1) * CELL) / 2 + j * CELL for j in range(H // CELL)]
+    lines = "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}"/>' for x in xs) + \
+        "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in ys)
+    return xs, ys, f'<g stroke="{t["faint"]}" stroke-width="1" opacity=".7">{lines}</g>'
+
+
+def pulses(W: int, H: int, xs: list[float], ys: list[float], n_h: int, n_v: int, rng: random.Random) -> str:
+    """Short glowing streaks that run the length of a grid line, some each way."""
+    out = []
+    for i in range(n_h + n_v):
+        horizontal = i < n_h
+        dur = rng.uniform(3.2, 6.5)
+        delay = -rng.uniform(0, dur)
+        flip = rng.random() < 0.4
+        if horizontal:
+            y = rng.choice(ys)
+            mirror = f' transform="translate({W},0) scale(-1,1)"' if flip else ""
+            streak = (f'<rect x="-84" y="{y - 1}" width="84" height="2" fill="url(#ph)"/>'
+                      f'<circle cx="0" cy="{y}" r="2.6" fill="url(#head)"/>')
+            out.append(f'<g{mirror}><g class="run-h" style="animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s">{streak}</g></g>')
+        else:
+            x = rng.choice(xs)
+            mirror = f' transform="translate(0,{H}) scale(1,-1)"' if flip else ""
+            streak = (f'<rect x="{x - 1}" y="-70" width="2" height="70" fill="url(#pv)"/>'
+                      f'<circle cx="{x}" cy="0" r="2.6" fill="url(#head)"/>')
+            out.append(f'<g{mirror}><g class="run-v" style="animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s">{streak}</g></g>')
+    return "".join(out)
+
+
+def grid_defs(t: dict) -> str:
+    return f"""
+  <linearGradient id="ph" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t['a']}" stop-opacity="0"/><stop offset="1" stop-color="{t['b']}"/></linearGradient>
+  <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t['a']}" stop-opacity="0"/><stop offset="1" stop-color="{t['b']}"/></linearGradient>
+  <radialGradient id="head"><stop offset="0" stop-color="{t['head']}"/><stop offset="1" stop-color="{t['b']}"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>"""
+
+
+GRID_STYLE = """
+  .run-h { animation: run-h linear infinite; }
+  @keyframes run-h { from { transform: translateX(-20px); } to { transform: translateX(934px); } }
+  .run-v { animation: run-v linear infinite; }
+  @keyframes run-v { from { transform: translateY(-20px); } to { transform: translateY(350px); } }
+  .tw { animation: tw ease-in-out infinite; }
+  @keyframes tw { 0%, 100% { opacity: .12; } 50% { opacity: 1; } }
+  .cell { animation: cell ease-in-out infinite; }
+  @keyframes cell { 0%, 100% { opacity: 0; } 50% { opacity: .17; } }
+"""
 
 
 # ---------------------------------------------------------------- header
 def header(t: dict) -> str:
-    W, H = 830, 250
-    style = """
+    W, H = 830, 260
+    rng = random.Random(7)
+    xs, ys, lines = grid_lines(W, H, t)
+    cx, cy = W / 2, 136
+
+    def calm(x: float, y: float) -> bool:  # keep the busy bits out from behind the name
+        return ((x - cx) / 330) ** 2 + ((y - cy) / 92) ** 2 < 1
+
+    nodes = [(x, y) for x in xs for y in ys if not calm(x, y)]
+    twinkles = "".join(
+        f'<circle class="tw" cx="{x}" cy="{y}" r="1.8" fill="{t["b"] if rng.random() < .5 else t["a"]}" '
+        f'style="animation-duration:{(d := rng.uniform(2.2, 5.5)):.2f}s;animation-delay:{-rng.uniform(0, d):.2f}s"/>'
+        for x, y in rng.sample(nodes, 46)
+    )
+    cells = "".join(
+        f'<rect class="cell" x="{x + 1}" y="{y + 1}" width="{CELL - 2}" height="{CELL - 2}" rx="3" fill="{t["a"] if rng.random() < .5 else t["b"]}" '
+        f'style="animation-duration:{(d := rng.uniform(3, 7)):.2f}s;animation-delay:{-rng.uniform(0, d):.2f}s"/>'
+        for x, y in rng.sample([(x, y) for x, y in nodes if x < W - CELL and y < H - CELL], 16)
+    )
+    style = GRID_STYLE + """
   .blink { animation: blink 1.1s steps(2, start) infinite; }
   @keyframes blink { to { visibility: hidden; } }
-  .scan { animation: scan 6s linear infinite; }
-  @keyframes scan { from { transform: translateX(-160px); } to { transform: translateX(830px); } }
 """
     body = f"""
 <defs>
-  {gradient("g", t, 0, W)}
-  <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="{t['text']}" stop-opacity="0"/><stop offset=".5" stop-color="{t['text']}" stop-opacity=".9"/><stop offset="1" stop-color="{t['text']}" stop-opacity="0"/>
-  </linearGradient>
-  <clipPath id="bars">{wave_bars(W, 206, 30, 8, seed=7)}</clipPath>
+  {gradient("g", t, 280, 560)}{grid_defs(t)}
+  <clipPath id="panel"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16"/></clipPath>
+  <radialGradient id="calm" cx="{cx}" cy="{cy}" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate({cx} {cy}) scale(340 100) translate({-cx} {-cy})">
+    <stop offset="0" stop-color="{t['card']}"/><stop offset=".55" stop-color="{t['card']}" stop-opacity=".92"/><stop offset="1" stop-color="{t['card']}" stop-opacity="0"/>
+  </radialGradient>
 </defs>
-<text class="mono" x="2" y="26" font-size="13" fill="{t['muted']}" letter-spacing="1">AI / ML ENGINEER  ·  VIT CHENNAI  ·  CLASS OF 2027</text>
-<text class="sans" x="0" y="98" font-size="62" font-weight="700" letter-spacing="-2" fill="{t['text']}">Janit B<tspan class="blink" fill="url(#g)">_</tspan></text>
-<text class="sans" x="2" y="140" font-size="20" fill="{t['muted']}">I build machine learning systems, from raw data to working software.</text>
-<g clip-path="url(#bars)">
-  <rect x="0" y="160" width="{W}" height="92" fill="url(#g)" opacity=".55"/>
-  <rect class="scan" x="0" y="160" width="160" height="92" fill="url(#band)"/>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t['card']}"/>
+<g clip-path="url(#panel)">
+  {lines}{cells}{twinkles}
+  <g filter="url(#glow)">{pulses(W, H, xs, ys, 6, 5, rng)}</g>
+  <rect x="0" y="0" width="{W}" height="{H}" fill="url(#calm)"/>
 </g>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{t['faint']}"/>
+<text class="mono" x="{cx}" y="84" font-size="12.5" letter-spacing="3" text-anchor="middle" fill="{t['muted']}">AI / ML ENGINEER  ·  VIT CHENNAI  ·  CLASS OF 2027</text>
+<text class="sans" x="{cx}" y="152" font-size="70" font-weight="700" letter-spacing="-2" text-anchor="middle" fill="{t['text']}">Janit B<tspan class="blink" fill="url(#g)">_</tspan></text>
+<text class="sans" x="{cx}" y="192" font-size="18" text-anchor="middle" fill="{t['muted']}">I build machine learning systems, from raw data to working software.</text>
 """
     return svg(W, H, body, style, "Janit B. AI / ML engineer, VIT Chennai, class of 2027. "
                "I build machine learning systems, from raw data to working software.")
 
 
 def footer(t: dict) -> str:
-    W, H = 830, 40
+    W, H = 830, 30
+    rng = random.Random(11)
     body = f"""
-<defs>{gradient("g", t, 0, W)}<clipPath id="bars">{wave_bars(W, 20, 12, 8, seed=11)}</clipPath></defs>
-<g clip-path="url(#bars)"><rect x="0" y="0" width="{W}" height="{H}" fill="url(#g)" opacity=".45"/></g>
+<defs>{grid_defs(t)}</defs>
+<line x1="0" y1="15" x2="{W}" y2="15" stroke="{t['faint']}"/>
+<g filter="url(#glow)">{pulses(W, H, [], [15], 2, 0, rng)}</g>
 """
-    return svg(W, H, body, "", "")
+    return svg(W, H, body, GRID_STYLE, "")
 
 
 # ---------------------------------------------------------------- project cards
