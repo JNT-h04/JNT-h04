@@ -42,14 +42,7 @@ Final-year CSE (AI &amp; ML) student at VIT Chennai. I like the part of machine 
   <b>Build</b>&nbsp; <code>Python</code> <code>TypeScript</code> <code>FastAPI</code> <code>React</code> <code>Streamlit</code> <code>Docker</code> <code>Pytest</code> <code>Git</code>
 </p>
 
-### Practice
 
-<a href="https://leetcode.com/u/janit2006/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/leetcode-dark.svg" />
-    <img src="assets/leetcode-light.svg" width="100%" alt="LeetCode: 59 solved. 22 easy, 28 medium, 9 hard." />
-  </picture>
-</a>
 
 <br />
 
