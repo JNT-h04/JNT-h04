@@ -18,6 +18,7 @@ import random
 import urllib.request
 from datetime import date
 from html import escape
+from math import cos, pi, sin
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
@@ -56,124 +57,110 @@ def gradient(gid: str, t: dict, x1: float, x2: float) -> str:
     )
 
 
-# ---------------------------------------------------------------- signal grid
-# The header and footer are a grid of faint lines that light pulses race along,
-# like data on a circuit board. Crossings flicker like activations and a few
-# cells glow and fade like an attention map. All of it is decoration: the text
-# never depends on an animation.
-CELL = 26
+# ---------------------------------------------------------------- voice agent
+# The header is a voice agent mid-conversation: a breathing orb ringed by
+# audio bars, ripples spreading as it speaks, and a status row cycling through
+# listening, thinking and speaking. All of it is decoration: every element is
+# drawn in a visible state and the text never depends on an animation.
 
 
-def grid_lines(W: int, H: int, t: dict) -> tuple[list[float], list[float], str]:
-    xs = [(W - (W // CELL - 1) * CELL) / 2 + k * CELL for k in range(W // CELL)]
-    ys = [(H - (H // CELL - 1) * CELL) / 2 + j * CELL for j in range(H // CELL)]
-    lines = "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}"/>' for x in xs) + \
-        "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}"/>' for y in ys)
-    return xs, ys, f'<g stroke="{t["faint"]}" stroke-width="1" opacity=".7">{lines}</g>'
+def blend(c1: str, c2: str, u: float) -> str:
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * u):02x}" for x, y in zip(a, b))
 
 
-def pulses(W: int, H: int, xs: list[float], ys: list[float], n_h: int, n_v: int, rng: random.Random) -> str:
-    """Short glowing streaks that run the length of a grid line, some each way."""
-    out = []
-    for i in range(n_h + n_v):
-        horizontal = i < n_h
-        dur = rng.uniform(3.2, 6.5)
-        delay = -rng.uniform(0, dur)
-        flip = rng.random() < 0.4
-        if horizontal:
-            y = rng.choice(ys)
-            mirror = f' transform="translate({W},0) scale(-1,1)"' if flip else ""
-            streak = (f'<rect x="-84" y="{y - 1}" width="84" height="2" fill="url(#ph)"/>'
-                      f'<circle cx="0" cy="{y}" r="2.6" fill="url(#head)"/>')
-            out.append(f'<g{mirror}><g class="run-h" style="animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s">{streak}</g></g>')
-        else:
-            x = rng.choice(xs)
-            mirror = f' transform="translate(0,{H}) scale(1,-1)"' if flip else ""
-            streak = (f'<rect x="{x - 1}" y="-70" width="2" height="70" fill="url(#pv)"/>'
-                      f'<circle cx="{x}" cy="0" r="2.6" fill="url(#head)"/>')
-            out.append(f'<g{mirror}><g class="run-v" style="animation-duration:{dur:.2f}s;animation-delay:{delay:.2f}s">{streak}</g></g>')
-    return "".join(out)
+def speech_level(rng: random.Random, u: float) -> float:
+    """0..1, loud in bursts like syllables, quiet in between."""
+    return (0.35 + 0.65 * abs(sin(u * 5 * pi + 1.3)) ** 1.5) * (0.55 + 0.45 * rng.random())
 
 
-def grid_defs(t: dict) -> str:
-    return f"""
-  <linearGradient id="ph" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t['a']}" stop-opacity="0"/><stop offset="1" stop-color="{t['b']}"/></linearGradient>
-  <linearGradient id="pv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{t['a']}" stop-opacity="0"/><stop offset="1" stop-color="{t['b']}"/></linearGradient>
-  <radialGradient id="head"><stop offset="0" stop-color="{t['head']}"/><stop offset="1" stop-color="{t['b']}"/></radialGradient>
-  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-    <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>"""
-
-
-GRID_STYLE = """
-  .run-h { animation: run-h linear infinite; }
-  @keyframes run-h { from { transform: translateX(-20px); } to { transform: translateX(934px); } }
-  .run-v { animation: run-v linear infinite; }
-  @keyframes run-v { from { transform: translateY(-20px); } to { transform: translateY(350px); } }
-  .tw { animation: tw ease-in-out infinite; }
-  @keyframes tw { 0%, 100% { opacity: .12; } 50% { opacity: 1; } }
-  .cell { animation: cell ease-in-out infinite; }
-  @keyframes cell { 0%, 100% { opacity: 0; } 50% { opacity: .17; } }
+VOICE_STYLE = """
+  .eq { animation: eq ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  .eqc { animation: eq ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+  .ring { animation: ring 3.2s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes ring { from { transform: scale(1); opacity: .55; } to { transform: scale(2.3); opacity: 0; } }
+  .breathe { animation: breathe 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes breathe { 50% { transform: scale(1.07); } }
+  .state { animation: state 6s steps(1) infinite; }
+  @keyframes state { 0% { opacity: 1; } 33.3%, 100% { opacity: .3; } }
 """
+
+
+def orb(t: dict, cx: float, cy: float, rng: random.Random) -> str:
+    n, r0 = 56, 50
+    bars = []
+    for i in range(n):
+        ang = 360 * i / n
+        length = 8 + 24 * speech_level(rng, i / n)
+        colour = blend(t["a"], t["b"], (1 - cos(2 * pi * i / n)) / 2)
+        dur = rng.uniform(0.45, 1.1)
+        bars.append(
+            f'<g transform="translate({cx} {cy}) rotate({ang:.1f})"><rect class="eq" x="-1.6" y="{-(r0 + length):.1f}" '
+            f'width="3.2" height="{length:.1f}" rx="1.6" fill="{colour}" '
+            f'style="animation-duration:{dur:.2f}s;animation-delay:{-rng.uniform(0, dur):.2f}s"/></g>'
+        )
+    return f"""
+<circle cx="{cx}" cy="{cy}" r="120" fill="url(#halo)"/>
+<circle class="ring" cx="{cx}" cy="{cy}" r="44" fill="none" stroke="{t['b']}" stroke-width="1.5"/>
+<circle class="ring" cx="{cx}" cy="{cy}" r="44" fill="none" stroke="{t['a']}" stroke-width="1.5" style="animation-delay:-1.6s"/>
+{''.join(bars)}
+<circle class="breathe" cx="{cx}" cy="{cy}" r="38" fill="url(#core)"/>
+<circle cx="{cx - 11}" cy="{cy - 12}" r="9" fill="#ffffff" opacity=".22"/>"""
+
+
+def voice_defs(t: dict, cx: float, cy: float) -> str:
+    return f"""
+  <radialGradient id="core" cx="{cx - 10}" cy="{cy - 12}" r="52" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="{t['head']}"/><stop offset=".45" stop-color="{t['b']}"/><stop offset="1" stop-color="{t['a']}"/>
+  </radialGradient>
+  <radialGradient id="halo" cx="{cx}" cy="{cy}" r="120" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="{t['b']}" stop-opacity=".22"/><stop offset="1" stop-color="{t['b']}" stop-opacity="0"/>
+  </radialGradient>"""
 
 
 # ---------------------------------------------------------------- header
 def header(t: dict) -> str:
     W, H = 830, 260
     rng = random.Random(7)
-    xs, ys, lines = grid_lines(W, H, t)
-    cx, cy = W / 2, 136
-
-    def calm(x: float, y: float) -> bool:  # keep the busy bits out from behind the name
-        return ((x - cx) / 330) ** 2 + ((y - cy) / 92) ** 2 < 1
-
-    nodes = [(x, y) for x in xs for y in ys if not calm(x, y)]
-    twinkles = "".join(
-        f'<circle class="tw" cx="{x}" cy="{y}" r="1.8" fill="{t["b"] if rng.random() < .5 else t["a"]}" '
-        f'style="animation-duration:{(d := rng.uniform(2.2, 5.5)):.2f}s;animation-delay:{-rng.uniform(0, d):.2f}s"/>'
-        for x, y in rng.sample(nodes, 46)
-    )
-    cells = "".join(
-        f'<rect class="cell" x="{x + 1}" y="{y + 1}" width="{CELL - 2}" height="{CELL - 2}" rx="3" fill="{t["a"] if rng.random() < .5 else t["b"]}" '
-        f'style="animation-duration:{(d := rng.uniform(3, 7)):.2f}s;animation-delay:{-rng.uniform(0, d):.2f}s"/>'
-        for x, y in rng.sample([(x, y) for x, y in nodes if x < W - CELL and y < H - CELL], 16)
-    )
-    style = GRID_STYLE + """
+    cx, cy, tx = 150, 130, 292
+    states = ""
+    for i, (word, x) in enumerate((("LISTENING", tx), ("THINKING", tx + 118), ("SPEAKING", tx + 226))):
+        states += (f'<g class="state" style="animation-delay:{-6 + 2 * i}s">'
+                   f'<circle cx="{x + 4}" cy="{217}" r="4" fill="{(t["b"], t["a"], t["hard"])[i]}"/>'
+                   f'<text class="mono" x="{x + 15}" y="221.5" font-size="12" letter-spacing="2" fill="{t["text"]}">{word}</text></g>')
+    style = VOICE_STYLE + """
   .blink { animation: blink 1.1s steps(2, start) infinite; }
   @keyframes blink { to { visibility: hidden; } }
 """
     body = f"""
-<defs>
-  {gradient("g", t, 280, 560)}{grid_defs(t)}
-  <clipPath id="panel"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16"/></clipPath>
-  <radialGradient id="calm" cx="{cx}" cy="{cy}" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate({cx} {cy}) scale(340 100) translate({-cx} {-cy})">
-    <stop offset="0" stop-color="{t['card']}"/><stop offset=".55" stop-color="{t['card']}" stop-opacity=".92"/><stop offset="1" stop-color="{t['card']}" stop-opacity="0"/>
-  </radialGradient>
-</defs>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t['card']}"/>
-<g clip-path="url(#panel)">
-  {lines}{cells}{twinkles}
-  <g filter="url(#glow)">{pulses(W, H, xs, ys, 6, 5, rng)}</g>
-  <rect x="0" y="0" width="{W}" height="{H}" fill="url(#calm)"/>
-</g>
-<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="none" stroke="{t['faint']}"/>
-<text class="mono" x="{cx}" y="84" font-size="12.5" letter-spacing="3" text-anchor="middle" fill="{t['muted']}">AI / ML ENGINEER  ·  VIT CHENNAI  ·  CLASS OF 2027</text>
-<text class="sans" x="{cx}" y="152" font-size="70" font-weight="700" letter-spacing="-2" text-anchor="middle" fill="{t['text']}">Janit B<tspan class="blink" fill="url(#g)">_</tspan></text>
-<text class="sans" x="{cx}" y="192" font-size="18" text-anchor="middle" fill="{t['muted']}">I build machine learning systems, from raw data to working software.</text>
+<defs>{gradient("g", t, tx, tx + 300)}{voice_defs(t, cx, cy)}</defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="{t['card']}" stroke="{t['faint']}"/>
+{orb(t, cx, cy, rng)}
+<text class="mono" x="{tx}" y="66" font-size="12.5" letter-spacing="2.5" fill="{t['muted']}">AI / ML ENGINEER  ·  VIT CHENNAI  ·  CLASS OF 2027</text>
+<text class="sans" x="{tx - 3}" y="136" font-size="66" font-weight="700" letter-spacing="-2" fill="{t['text']}">Janit B<tspan class="blink" fill="url(#g)">_</tspan></text>
+<text class="sans" x="{tx}" y="172" font-size="16" fill="{t['muted']}">I build machine learning systems, from raw data to working software.</text>
+<line x1="{tx}" y1="194" x2="{W - 40}" y2="194" stroke="{t['faint']}"/>
+{states}
 """
     return svg(W, H, body, style, "Janit B. AI / ML engineer, VIT Chennai, class of 2027. "
                "I build machine learning systems, from raw data to working software.")
 
 
 def footer(t: dict) -> str:
+    """A small live voice-level meter."""
     W, H = 830, 30
     rng = random.Random(11)
-    body = f"""
-<defs>{grid_defs(t)}</defs>
-<line x1="0" y1="15" x2="{W}" y2="15" stroke="{t['faint']}"/>
-<g filter="url(#glow)">{pulses(W, H, [], [15], 2, 0, rng)}</g>
-"""
-    return svg(W, H, body, GRID_STYLE, "")
+    bars = []
+    for i, x in enumerate(range(0, W, 7)):
+        u = x / W
+        half = 2 + 11 * speech_level(rng, u) * (0.35 + 0.65 * sin(pi * u))
+        dur = rng.uniform(0.5, 1.2)
+        bars.append(f'<rect class="eqc" x="{x}" y="{15 - half:.1f}" width="3" height="{2 * half:.1f}" rx="1.5" '
+                    f'fill="{blend(t["a"], t["b"], u)}" opacity=".7" '
+                    f'style="animation-duration:{dur:.2f}s;animation-delay:{-rng.uniform(0, dur):.2f}s"/>')
+    return svg(W, H, "".join(bars), VOICE_STYLE, "")
 
 
 # ---------------------------------------------------------------- project cards
