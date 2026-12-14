@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="214" viewBox="0 0 415 214" role="img" aria-label="FORESIGHT: Pharma sales forecasting. 8 drug groups, a month ahead. 6 models, walk-forward on a held-out year. 0.949, mean test MASE  ·  XGBoost, best of 6.">
+<style>
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  .pulse { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+</style>
+
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#0891b2"/></linearGradient></defs>
+<rect x="1" y="1" width="413" height="212" rx="14" fill="#f6f8fa" stroke="#d1d9e0"/>
+<circle class="pulse" cx="30" cy="33" r="4" fill="url(#g)"/>
+<text class="mono" x="44" y="38" font-size="12.5" letter-spacing="2" fill="#59636e">03  FORESIGHT</text>
+<text class="mono" x="389" y="38" font-size="15" text-anchor="end" fill="#59636e">↗</text>
+<text class="sans" x="26" y="78" font-size="23" font-weight="600" fill="#1f2328">Pharma sales forecasting</text>
+<text class="sans" x="26" y="110" font-size="14.5" fill="#59636e">8 drug groups, a month ahead. 6 models,</text><text class="sans" x="26" y="131" font-size="14.5" fill="#59636e">walk-forward on a held-out year.</text>
+<text class="sans" x="26" y="178" font-size="30" font-weight="700" letter-spacing="-.5" fill="url(#g)">0.949</text>
+<text class="mono" x="26" y="200" font-size="11.5" fill="#59636e">mean test MASE  ·  XGBoost, best of 6</text>
+
+</svg>

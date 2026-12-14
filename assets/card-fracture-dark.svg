@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="214" viewBox="0 0 415 214" role="img" aria-label="FRACTURE: Crack severity. Fine-tuned ResNet50, 4 classes, 96.4% accuracy on 30,000 images. 0.73 → 0.89, rare-class recall after I fixed a weighting bug.">
+<style>
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+  .pulse { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+</style>
+
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="26" y1="0" x2="300" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+<rect x="1" y="1" width="413" height="212" rx="14" fill="#161b22" stroke="#30363d"/>
+<circle class="pulse" cx="30" cy="33" r="4" fill="url(#g)"/>
+<text class="mono" x="44" y="38" font-size="12.5" letter-spacing="2" fill="#8d96a0">04  FRACTURE</text>
+<text class="mono" x="389" y="38" font-size="15" text-anchor="end" fill="#8d96a0">↗</text>
+<text class="sans" x="26" y="78" font-size="23" font-weight="600" fill="#e6edf3">Crack severity</text>
+<text class="sans" x="26" y="110" font-size="14.5" fill="#8d96a0">Fine-tuned ResNet50, 4 classes, 96.4%</text><text class="sans" x="26" y="131" font-size="14.5" fill="#8d96a0">accuracy on 30,000 images.</text>
+<text class="sans" x="26" y="178" font-size="30" font-weight="700" letter-spacing="-.5" fill="url(#g)">0.73 → 0.89</text>
+<text class="mono" x="26" y="200" font-size="11.5" fill="#8d96a0">rare-class recall after I fixed a weighting bug</text>
+
+</svg>

@@ -1,11 +1,16 @@
-"""Draws the animated arcade SVGs used by the profile README.
+"""Draws the SVGs used by the profile README.
 
     python scripts/build.py
 
-Everything is generated here rather than hand-edited, so the pixel font, the
-palette and the numbers stay consistent across every image. No external
-fonts or images: an SVG shown on GitHub cannot load them, so the lettering is
-drawn from a 5x7 pixel font defined below.
+Every image comes in a dark and a light version (README.md picks one with
+<picture> and prefers-color-scheme), so the page suits both GitHub themes.
+
+Rules for these SVGs, learnt the hard way:
+- An SVG shown through <img> cannot load fonts or images, so text uses the
+  system font stacks below.
+- Nothing may depend on an animation to become visible: browsers pause
+  animations in off-screen images. Every element is drawn in its final state
+  and the animations only add motion on top.
 """
 
 import json
@@ -13,423 +18,146 @@ import random
 import urllib.request
 from datetime import date
 from html import escape
+from math import exp
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
-
-# Palette: an arcade cabinet at night.
-BG0, BG1 = "#0b0820", "#1c0f3f"
-CYAN, PINK, YELLOW, GREEN, ORANGE, VIOLET = "#3df2ff", "#ff3d7f", "#ffd23f", "#5cff8d", "#ff9f43", "#a78bfa"
-DIM, TEXT = "#6f6a8f", "#e8e6ff"
-
-# ---------------------------------------------------------------- pixel font
-# 5 columns x 7 rows, '#' = lit.
-GLYPHS = {
-    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
-    "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
-    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
-    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
-    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."],
-    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-    "I": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
-    "J": ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
-    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
-    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
-    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
-    "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
-    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
-    "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
-    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
-    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
-    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
-    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
-    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
-    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
-    "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
-    "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
-    "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
-    "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
-    "3": ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
-    "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
-    "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
-    "6": [".###.", "#....", "#....", "####.", "#...#", "#...#", ".###."],
-    "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
-    "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
-    "9": [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."],
-    " ": ["....."] * 7,
-    ".": [".....", ".....", ".....", ".....", ".....", ".##..", ".##.."],
-    ",": [".....", ".....", ".....", ".....", ".##..", "..#..", ".#..."],
-    ":": [".....", ".##..", ".##..", ".....", ".##..", ".##..", "....."],
-    "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
-    "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
-    "_": [".....", ".....", ".....", ".....", ".....", ".....", "#####"],
-    ">": [".#...", "..#..", "...#.", "....#", "...#.", "..#..", ".#..."],
-    "<": ["...#.", "..#..", ".#...", "#....", ".#...", "..#..", "...#."],
-    "!": ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
-    "?": [".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."],
-    "'": ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
-    "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
-    "%": ["##..#", "##..#", "...#.", "..#..", ".#...", "#..##", "#..##"],
-    "(": ["...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#."],
-    ")": [".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..."],
-    "&": [".##..", "#..#.", "#.#..", ".#...", "#.#.#", "#..#.", ".##.#"],
-    "#": [".#.#.", "#####", ".#.#.", ".#.#.", ".#.#.", "#####", ".#.#."],
-    "=": [".....", ".....", "#####", ".....", "#####", ".....", "....."],
-    "*": [".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."],
-    "@": [".###.", "#...#", "#.###", "#.#.#", "#.###", "#....", ".###."],
-    "~": [".....", ".....", ".#...", "#.#.#", "...#.", ".....", "....."],
-    # custom: a heart, a play triangle and a middle dot
-    "♥": [".....", ".#.#.", "#####", "#####", ".###.", "..#..", "....."],
-    "►": ["#....", "##...", "###..", "####.", "###..", "##...", "#...."],
-    "·": [".....", ".....", ".....", "..#..", ".....", ".....", "....."],
-}
-ADV = 6  # 5 columns + 1 of spacing
-
-
-def text_width(s: str, px: float) -> float:
-    return (len(s) * ADV - 1) * px
-
-
-def pixel_text(s: str, x: float, y: float, px: float, fill: str, cls: str = "", extra: str = "") -> str:
-    """Draw `s` with its top-left at (x, y); each font pixel is `px` wide."""
-    rects = []
-    for i, ch in enumerate(s.upper()):
-        rows = GLYPHS.get(ch, GLYPHS["?"])
-        ox = x + i * ADV * px
-        for r, row in enumerate(rows):
-            c = 0
-            while c < 5:  # merge runs of lit pixels into one rect
-                if row[c] == "#":
-                    start = c
-                    while c < 5 and row[c] == "#":
-                        c += 1
-                    rects.append(
-                        f'<rect x="{ox + start * px:.2f}" y="{y + r * px:.2f}" width="{(c - start) * px:.2f}" height="{px:.2f}"/>'
-                    )
-                else:
-                    c += 1
-    attrs = f' class="{cls}"' if cls else ""
-    return f'<g fill="{fill}"{attrs}{extra}>{"".join(rects)}</g>'
-
-
-def centred(s: str, cx: float, y: float, px: float, fill: str, cls: str = "", extra: str = "") -> str:
-    return pixel_text(s, cx - text_width(s, px) / 2, y, px, fill, cls, extra)
-
-
-def sprite(rows: list[str], x: float, y: float, px: float, colours: dict[str, str]) -> str:
-    out = []
-    for r, row in enumerate(rows):
-        for c, ch in enumerate(row):
-            if ch in colours:
-                out.append(f'<rect x="{x + c * px}" y="{y + r * px}" width="{px}" height="{px}" fill="{colours[ch]}"/>')
-    return "".join(out)
-
-
-def frame(w: int, h: int, body: str, style: str, border: str = CYAN) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" shape-rendering="crispEdges">
-<defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG0}"/><stop offset="1" stop-color="{BG1}"/></linearGradient>
-  <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="2" fill="#000" opacity="0.22"/></pattern>
-</defs>
-<style>
-  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
-  .blink {{ animation: blink 1.1s steps(1) infinite; }}
-  @keyframes blink {{ 50% {{ opacity: 0; }} }}
-  {style}
-</style>
-<rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="14" fill="url(#bg)" stroke="{border}" stroke-width="3"/>
-{body}
-<rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="14" fill="url(#scan)" pointer-events="none"/>
-</svg>
-"""
-
-
-# ---------------------------------------------------------------- title screen
-HERO_A = [  # running, frame A
-    "..kkkk..",
-    ".kssssk.",
-    ".ksesek.",
-    "..ssss..",
-    ".ccccccc",
-    "c.cccc..",
-    "..bbbb..",
-    ".b....b.",
-]
-HERO_B = [  # running, frame B
-    "..kkkk..",
-    ".kssssk.",
-    ".ksesek.",
-    "..ssss..",
-    "ccccccc.",
-    "..cccc.c",
-    "..bbbb..",
-    "..b..b..",
-]
-BUG = [
-    "g......g",
-    ".g....g.",
-    "..gggg..",
-    ".gwggwg.",
-    "gggggggg",
-    ".gggggg.",
-    "g.g..g.g",
-    "........",
-]
-
-
-def title_svg() -> str:
-    W, H = 900, 410
-    rnd = random.Random(7)  # fixed seed: the sky never rearranges itself
-    stars = []
-    for _ in range(90):
-        x, y = rnd.randint(10, W - 10), rnd.randint(10, 330)
-        s = rnd.choice([2, 2, 2, 3])
-        d = rnd.uniform(0, 4)
-        colour = rnd.choice([TEXT, TEXT, CYAN, VIOLET])
-        stars.append(f'<rect class="tw" x="{x}" y="{y}" width="{s}" height="{s}" fill="{colour}" style="animation-delay:-{d:.2f}s"/>')
-
-    # a blocky skyline behind the runner
-    towers, x = [], 0
-    while x < W:
-        w, h = rnd.randint(34, 70), rnd.randint(30, 78)
-        towers.append(f'<rect x="{x}" y="{350 - h}" width="{w}" height="{h}" fill="#150b33"/>')
-        for wy in range(350 - h + 10, 342, 14):
-            for wx in range(x + 8, x + w - 8, 12):
-                if rnd.random() < 0.28:
-                    c = rnd.choice([YELLOW, PINK, CYAN])
-                    towers.append(f'<rect class="win" x="{wx}" y="{wy}" width="4" height="5" fill="{c}" style="animation-delay:-{rnd.uniform(0, 6):.1f}s"/>')
-        x += w + rnd.randint(0, 6)
-
-    name = "JANIT B"
-    px = 11
-    title_y = 64
-    hero_colours = {"k": "#2b1a12", "s": "#f1c27d", "e": "#101010", "c": CYAN, "b": "#3b3b8f"}
-    hero_x, ground = 170, 350
-    tagline = "> FROM RAW DATA TO WORKING ML SYSTEMS_"
-    tag_px = 2
-    tag_w = text_width(tagline, tag_px)
-    # one width per typed character, then hold the full line for a while
-    chars = len(tagline)
-    typing_steps = ";".join(str(round(i * ADV * tag_px, 1)) for i in range(chars + 1)) + ";" + ";".join([str(round(tag_w + 4, 1))] * 22)
-
-    style = f"""
-  .tw {{ animation: tw 3.2s ease-in-out infinite; }}
-  @keyframes tw {{ 0%,100% {{ opacity: .25; }} 50% {{ opacity: 1; }} }}
-  .win {{ animation: win 6s steps(1) infinite; }}
-  @keyframes win {{ 0%,70% {{ opacity: .9; }} 71%,100% {{ opacity: .15; }} }}
-  .title {{ animation: glitch 5s steps(1) infinite; }}
-  @keyframes glitch {{ 0%,92%,100% {{ transform: translate(0,0); }} 93% {{ transform: translate(-4px,0); }} 95% {{ transform: translate(3px,-2px); }} 97% {{ transform: translate(-1px,1px); }} }}
-  .shadow {{ animation: shadow 5s steps(1) infinite; }}
-  @keyframes shadow {{ 0%,92%,100% {{ transform: translate(5px,5px); }} 93% {{ transform: translate(10px,3px); }} 95% {{ transform: translate(0,7px); }} }}
-  .floor {{ animation: floor .6s linear infinite; }}
-  @keyframes floor {{ to {{ transform: translateX(-40px); }} }}
-  .fa {{ animation: fa .3s steps(1) infinite; }}
-  .fb {{ animation: fb .3s steps(1) infinite; }}
-  @keyframes fa {{ 50% {{ opacity: 0; }} }}
-  @keyframes fb {{ 0% {{ opacity: 0; }} 50% {{ opacity: 1; }} }}
-  .hero {{ animation: jump 4s infinite; }}
-  @keyframes jump {{ 0%,72%,90%,100% {{ transform: translateY(0); animation-timing-function: ease-out; }} 81% {{ transform: translateY(-44px); animation-timing-function: ease-in; }} }}
-  .bug {{ animation: bug 4s linear infinite; }}
-  @keyframes bug {{ from {{ transform: translateX(0); }} to {{ transform: translateX(-{W + 60}px); }} }}
-  .pts {{ animation: pts 4s infinite; opacity: 0; }}
-  @keyframes pts {{ 0%,82% {{ opacity: 0; transform: translateY(0); }} 86% {{ opacity: 1; }} 98% {{ opacity: 0; transform: translateY(-26px); }} 100% {{ opacity: 0; }} }}
-"""
-    hud = (
-        pixel_text("P1 JANIT_B", 24, 22, 2.4, CYAN)
-        + centred("HI-SCORE 99.0", W / 2, 22, 2.4, YELLOW)
-        + pixel_text("LIVES ♥♥♥", W - 24 - text_width("LIVES ♥♥♥", 2.4), 22, 2.4, PINK)
-    )
-    body = f"""
-{''.join(stars)}
-{''.join(towers)}
-{hud}
-{centred(name, W / 2, title_y, px, PINK, 'shadow', ' opacity="0.85"')}
-{centred(name, W / 2, title_y, px, CYAN, 'title')}
-{centred("AI / ML ENGINEER", W / 2, title_y + 7 * px + 20, 3.5, YELLOW)}
-<clipPath id="typed"><rect x="{(W - tag_w) / 2}" y="{title_y + 7 * px + 58}" height="18" width="0">
-  <animate attributeName="width" dur="6s" repeatCount="indefinite" calcMode="discrete" values="{typing_steps}"/></rect></clipPath>
-<g clip-path="url(#typed)">{pixel_text(tagline, (W - tag_w) / 2, title_y + 7 * px + 60, tag_px, TEXT)}</g>
-{centred("PRESS START", W / 2, 252, 3, GREEN, 'blink')}
-<rect x="2" y="{ground}" width="{W - 4}" height="{H - ground - 16}" fill="#120a2c"/>
-<g class="floor">{''.join(f'<rect x="{x}" y="{ground + 8}" width="20" height="4" fill="{VIOLET}" opacity="0.6"/>' for x in range(0, W + 80, 40))}</g>
-<rect x="2" y="{ground}" width="{W - 4}" height="3" fill="{PINK}"/>
-<g class="bug" style="transform-box: view-box"><g transform="translate({W + 10} {ground - 28})">{sprite(BUG, 0, 0, 3.5, {"g": GREEN, "w": "#ffffff"})}</g></g>
-<g class="hero">
-  <g class="fa">{sprite(HERO_A, hero_x, ground - 36, 4.5, hero_colours)}</g>
-  <g class="fb">{sprite(HERO_B, hero_x, ground - 36, 4.5, hero_colours)}</g>
-</g>
-<g class="pts">{pixel_text("+100 BUG DODGED", hero_x + 50, ground - 70, 2, YELLOW)}</g>
-{pixel_text("CREDIT 01", 24, H - 40, 2, DIM)}
-{pixel_text("(C) 2026 JNT-H04", W - 24 - text_width("(C) 2026 JNT-H04", 2), H - 40, 2, DIM)}
-"""
-    return frame(W, H, body, style, CYAN)
-
-
-# ---------------------------------------------------------------- section banners
-def banner_svg(label: str, colour: str) -> str:
-    W, H = 900, 64
-    tw = text_width(label, 4)
-    style = """
-  .spark { animation: spark 2.4s ease-in-out infinite; }
-  @keyframes spark { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
-  .run { animation: run 3s linear infinite; }
-  @keyframes run { from { transform: translateX(0); } to { transform: translateX(28px); } }
-"""
-    dashes_l = "".join(f'<rect x="{x}" y="30" width="12" height="4" fill="{colour}" opacity="0.5"/>' for x in range(-28, int(W / 2 - tw / 2 - 40), 28))
-    dashes_r = "".join(f'<rect x="{x}" y="30" width="12" height="4" fill="{colour}" opacity="0.5"/>' for x in range(int(W / 2 + tw / 2 + 40), W + 28, 28))
-    body = f"""
-<clipPath id="c"><rect x="6" y="6" width="{W - 12}" height="{H - 12}" rx="10"/></clipPath>
-<g clip-path="url(#c)"><g class="run">{dashes_l}</g><g class="run">{dashes_r}</g></g>
-{pixel_text("►", W / 2 - tw / 2 - 30, 18, 4, colour, "blink")}
-{centred(label, W / 2, 18, 4, colour)}
-<g class="spark">{pixel_text("*", W / 2 + tw / 2 + 14, 18, 4, YELLOW)}</g>
-"""
-    return frame(W, H, body, style, colour)
-
-
-# ---------------------------------------------------------------- quest cards
-# Each card links to the project's own repository, so the text describes what
-# that repository contains.
-QUESTS = [
-    dict(n="01", code="ECHO", title="Meeting Assistant", colour=PINK,
-         lines=["Meeting recording in: who said what, the", "decisions and action items, each linked", "to the moment it was said. Open models."],
-         loot="SCORE: 99.0% vs Gemini 81.6%"),
-    dict(n="02", code="SENTINEL", title="Fraud Detection", colour=VIOLET,
-         lines=["Flags card fraud in 284,807 real", "transactions with XGBoost and LightGBM,", "tested on a later time period."],
-         loot="SCORE: PR-AUC 0.798 · 90% precision"),
-    dict(n="03", code="FORESIGHT", title="Pharma Sales Forecasting", colour=GREEN,
-         lines=["Forecasts a pharmacy's weekly sales of", "8 drug groups a month ahead, comparing", "6 models on a held-out year, no leakage."],
-         loot="LOOT: XGBoost · Prophet · ETS · pytest"),
-    dict(n="04", code="FRACTURE", title="Crack Severity", colour=ORANGE,
-         lines=["Photo of a concrete crack in: severity", "from a fine-tuned ResNet50, plus age,", "angle and likely cause from classic CV."],
-         loot="SCORE: 96.4% val · 30,000 images"),
-    dict(n="05", code="LEXICON", title="Book Summarizer", colour=CYAN,
-         lines=["Upload a PDF book. It is split into", "chapters, and each one gets a summary,", "key insights and flashcards."],
-         loot="LOOT: Gemini · PyMuPDF · Streamlit"),
-]
-
-
-def quest_svg(q: dict) -> str:
-    W, H = 440, 240
-    c = q["colour"]
-    status_colour = GREEN
-    status = "SOURCE"
-    style = f"""
-  .glow {{ animation: glow 2.6s ease-in-out infinite; }}
-  @keyframes glow {{ 0%,100% {{ opacity: .35; }} 50% {{ opacity: .9; }} }}
-  .cta {{ animation: cta 1.4s steps(2) infinite; }}
-  @keyframes cta {{ 50% {{ transform: translateX(4px); }} }}
-  text {{ font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace; }}
-"""
-    body_lines = "".join(
-        f'<text x="24" y="{128 + i * 20}" font-size="13.5" fill="{TEXT}">{escape(line)}</text>' for i, line in enumerate(q["lines"])
-    )
-    status_px = 2
-    status_txt = status.replace("●", "").strip()
-    status_w = text_width(status_txt, status_px) + 20
-    body = f"""
-<rect class="glow" x="10" y="10" width="{W - 20}" height="{H - 20}" rx="10" fill="none" stroke="{c}" stroke-width="2"/>
-{pixel_text(f"QUEST {q['n']}", 24, 26, 2, DIM)}
-<rect x="{W - 24 - status_w}" y="20" width="{status_w}" height="24" rx="4" fill="none" stroke="{status_colour}" stroke-width="2"/>
-{pixel_text(status_txt, W - 24 - status_w + 10, 26, status_px, status_colour)}
-{pixel_text(q["code"], 24, 52, 4, c)}
-<text x="24" y="102" font-size="13.5" fill="{DIM}">{escape(q["title"])}</text>
-{body_lines}
-<rect x="24" y="190" width="{W - 48}" height="2" fill="{c}" opacity="0.4"/>
-<text x="24" y="216" font-size="12.5" fill="{YELLOW}">{escape(q["loot"])}</text>
-<g class="cta">{pixel_text("CODE ►", W - 24 - text_width("CODE ►", 2), 206, 2, c)}</g>
-"""
-    return frame(W, H, body, style, c)
-
-
-# ---------------------------------------------------------------- character sheet
-def character_svg() -> str:
-    W, H = 900, 400
-    rows = [
-        ("NAME", "Janit B"),
-        ("CLASS", "AI/ML Engineer"),
-        ("GUILD", "VIT Chennai · CSE (AI & ML)"),
-        ("LEVEL", "Final year · class of 2027"),
-        ("CGPA", "8.24 / 10"),
-        ("XP", "AI & Software Intern, Strategy Fox"),
-        ("SPAWN", "Salem, Tamil Nadu, India"),
-    ]
-    achievements = [
-        ("BEAT GEMINI", "Speaker accuracy 99.0% vs Gemini's 81.6%", PINK),
-        ("BUG SQUASHER", "Word-level alignment took 90.2% to 99.0%", CYAN),
-        ("LEAK HUNTER", "Time split: PR-AUC 0.798, not a leaky 0.877", ORANGE),
-        ("NO FAKE NAMES", "0 wrong speaker names: every claim checked", GREEN),
-        ("REAL CUSTOMERS", "AI voice agent live for e-commerce clients", YELLOW),
-        ("TEST GRINDER", "pytest suites and CI on GitHub Actions", VIOLET),
-    ]
-    style = f"""
-  text {{ font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace; }}
-  /* Always visible: browsers pause animations in off-screen images, so a
-     one-shot fade-in could leave the list blank. Only a shine sweeps it. */
-  .ach {{ animation: shine 6s ease-in-out infinite; }}
-  @keyframes shine {{ 0%,86%,100% {{ opacity: 1; }} 91% {{ opacity: .55; }} }}
-  .cup {{ animation: cup 3s ease-in-out infinite; }}
-  @keyframes cup {{ 0%,100% {{ opacity: 1; }} 50% {{ opacity: .45; }} }}
-  .cursor {{ animation: blink 1s steps(1) infinite; }}
-"""
-    left = [pixel_text("CHARACTER", 36, 34, 3, CYAN)]
-    for i, (k, v) in enumerate(rows):
-        y = 92 + i * 38
-        left.append(pixel_text(k, 36, y - 11, 2, DIM))
-        left.append(f'<text x="130" y="{y}" font-size="15" fill="{TEXT}">{escape(v)}</text>')
-        left.append(f'<rect x="36" y="{y + 12}" width="360" height="1" fill="{DIM}" opacity="0.35"/>')
-    trophy = [".yyyyy.", "yyyyyyy", "y.yyy.y", ".yyyyy.", "..yyy..", "...y...", ".yyyyy."]
-    right = [pixel_text(f"ACHIEVEMENTS {len(achievements)}/{len(achievements)}", 450, 34, 3, YELLOW)]
-    for i, (name, desc, colour) in enumerate(achievements):
-        y = 80 + i * 50
-        right.append(
-            f'<g class="ach" style="animation-delay:{0.4 + i * 0.35:.2f}s">'
-            f'<g class="cup" style="animation-delay:-{i * 0.5}s">{sprite(trophy, 450, y, 4, {"y": colour})}</g>'
-            f'{pixel_text(name, 492, y + 1, 2.2, colour)}'
-            f'<text x="492" y="{y + 32}" font-size="12.5" fill="{TEXT}">{escape(desc)}</text></g>'
-        )
-    body = f"""
-<rect x="420" y="30" width="2" height="{H - 60}" fill="{DIM}" opacity="0.4"/>
-{''.join(left)}
-{''.join(right)}
-{pixel_text("> _", 36, H - 36, 2, GREEN, "cursor")}
-"""
-    return frame(W, H, body, style, YELLOW)
-
-
-# ---------------------------------------------------------------- continue screen
-def continue_svg() -> str:
-    W, H = 900, 200
-    digits = "".join(
-        f'<g class="d" style="animation-delay:{i}s">{centred(str(9 - i), W / 2 + 150, 46, 6, PINK)}</g>' for i in range(10)
-    )
-    style = """
-  .d { opacity: 0; animation: d 10s steps(1) infinite; }
-  @keyframes d { 0% { opacity: 1; } 10%,100% { opacity: 0; } }
-  .coin { animation: coin 1.2s ease-in-out infinite; }
-  @keyframes coin { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-"""
-    coin = [".yyy.", "yyyyy", "yy.yy", "yy.yy", "yy.yy", "yyyyy", ".yyy."]
-    cta = "INSERT COIN ► SEND ME AN EMAIL"
-    body = f"""
-{centred("CONTINUE?", W / 2 - 60, 46, 6, CYAN)}
-{digits}
-<g class="coin">{sprite(coin, W / 2 + 20 - text_width(cta, 3) / 2 - 50, 126, 5, {"y": YELLOW})}</g>
-{centred(cta, W / 2 + 20, 132, 3, YELLOW, "blink")}
-"""
-    return frame(W, H, body, style, PINK)
-
-
-# ---------------------------------------------------------------- practice arena
-LEETCODE_USER = "janit2006"
 CACHE = Path(__file__).resolve().parent / "leetcode.json"
+LEETCODE_USER = "janit2006"
+
+SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"
+
+# GitHub's own greys, plus one gradient accent.
+THEMES = {
+    "dark": dict(text="#e6edf3", muted="#8d96a0", faint="#30363d", card="#161b22",
+                 a="#a78bfa", b="#22d3ee", easy="#22d3ee", medium="#a78bfa", hard="#f472b6"),
+    "light": dict(text="#1f2328", muted="#59636e", faint="#d1d9e0", card="#f6f8fa",
+                  a="#7c3aed", b="#0891b2", easy="#0891b2", medium="#7c3aed", hard="#db2777"),
+}
+
+BASE_STYLE = f"""
+  .sans {{ font-family: {SANS}; }}
+  .mono {{ font-family: {MONO}; }}
+  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} }}
+"""
 
 
+def svg(w: int, h: int, body: str, style: str, label: str) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        f'role="img" aria-label="{escape(label)}">\n<style>{BASE_STYLE}{style}</style>\n{body}\n</svg>\n'
+    )
+
+
+def gradient(gid: str, t: dict, x1: float, x2: float) -> str:
+    return (
+        f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="0" x2="{x2}" y2="0">'
+        f'<stop offset="0" stop-color="{t["a"]}"/><stop offset="1" stop-color="{t["b"]}"/></linearGradient>'
+    )
+
+
+def wave_bars(width: int, centre: float, max_half: float, step: int, seed: int) -> str:
+    """A speech-like waveform: bursts of syllables separated by short pauses."""
+    rng = random.Random(seed)
+    bursts = [(0.08, 0.05), (0.2, 0.07), (0.34, 0.04), (0.47, 0.08), (0.62, 0.05), (0.75, 0.07), (0.9, 0.05)]
+    bars = []
+    for x in range(0, width, step):
+        u = x / width
+        env = max(exp(-((u - c) / s) ** 2) for c, s in bursts)
+        half = 1.5 + max_half * env * (0.45 + 0.55 * rng.random())
+        bars.append(f'<rect x="{x}" y="{centre - half:.1f}" width="3" height="{2 * half:.1f}" rx="1.5"/>')
+    return "".join(bars)
+
+
+# ---------------------------------------------------------------- header
+def header(t: dict) -> str:
+    W, H = 830, 250
+    style = """
+  .blink { animation: blink 1.1s steps(2, start) infinite; }
+  @keyframes blink { to { visibility: hidden; } }
+  .scan { animation: scan 6s linear infinite; }
+  @keyframes scan { from { transform: translateX(-160px); } to { transform: translateX(830px); } }
+"""
+    body = f"""
+<defs>
+  {gradient("g", t, 0, W)}
+  <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="{t['text']}" stop-opacity="0"/><stop offset=".5" stop-color="{t['text']}" stop-opacity=".9"/><stop offset="1" stop-color="{t['text']}" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="bars">{wave_bars(W, 206, 30, 8, seed=7)}</clipPath>
+</defs>
+<text class="mono" x="2" y="26" font-size="13" fill="{t['muted']}" letter-spacing="1">AI / ML ENGINEER  ·  VIT CHENNAI  ·  CLASS OF 2027</text>
+<text class="sans" x="0" y="98" font-size="62" font-weight="700" letter-spacing="-2" fill="{t['text']}">Janit B<tspan class="blink" fill="url(#g)">_</tspan></text>
+<text class="sans" x="2" y="140" font-size="20" fill="{t['muted']}">I build machine learning systems, from raw data to working software.</text>
+<g clip-path="url(#bars)">
+  <rect x="0" y="160" width="{W}" height="92" fill="url(#g)" opacity=".55"/>
+  <rect class="scan" x="0" y="160" width="160" height="92" fill="url(#band)"/>
+</g>
+"""
+    return svg(W, H, body, style, "Janit B. AI / ML engineer, VIT Chennai, class of 2027. "
+               "I build machine learning systems, from raw data to working software.")
+
+
+def footer(t: dict) -> str:
+    W, H = 830, 40
+    body = f"""
+<defs>{gradient("g", t, 0, W)}<clipPath id="bars">{wave_bars(W, 20, 12, 8, seed=11)}</clipPath></defs>
+<g clip-path="url(#bars)"><rect x="0" y="0" width="{W}" height="{H}" fill="url(#g)" opacity=".45"/></g>
+"""
+    return svg(W, H, body, "", "")
+
+
+# ---------------------------------------------------------------- project cards
+# Each card links to the project's own repository, so the text describes what
+# that repository contains. Every number is copied from that repository.
+PROJECTS = [
+    dict(n="01", code="ECHO", title="Meeting assistant", slug="echo",
+         lines=["Who said what, plus decisions and action", "items, each linked to the moment it was said."],
+         metric="99.0%", note="of words on the right speaker  ·  Gemini: 81.6%"),
+    dict(n="02", code="SENTINEL", title="Fraud detection", slug="sentinel",
+         lines=["XGBoost and LightGBM on 284,807 card", "transactions, tested on a later time period."],
+         metric="0.798", note="PR-AUC  ·  90% precision on unseen weeks"),
+    dict(n="03", code="FORESIGHT", title="Pharma sales forecasting", slug="foresight",
+         lines=["8 drug groups, a month ahead. 6 models,", "walk-forward on a held-out year."],
+         metric="0.949", note="mean test MASE  ·  XGBoost, best of 6"),
+    dict(n="04", code="FRACTURE", title="Crack severity", slug="fracture",
+         lines=["Fine-tuned ResNet50, 4 classes, 96.4%", "accuracy on 30,000 images."],
+         metric="0.73 → 0.89", note="rare-class recall after I fixed a weighting bug"),
+    dict(n="05", code="LEXICON", title="Book summarizer", slug="lexicon",
+         lines=["A PDF book in: chapter summaries,", "key insights and flashcards out."],
+         metric="PDF → notes", note="Gemini API  ·  PyMuPDF  ·  Streamlit"),
+    dict(n="→", code="PORTFOLIO", title="Read the write-ups", slug="more",
+         lines=["How each project works, what it scored", "and where it falls short."],
+         metric="janit-portfolio", note="jnt-h04.github.io/janit-portfolio"),
+]
+
+
+def card(p: dict, t: dict) -> str:
+    W, H = 415, 214
+    style = """
+  .pulse { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+"""
+    lines = "".join(
+        f'<text class="sans" x="26" y="{110 + i * 21}" font-size="14.5" fill="{t["muted"]}">{escape(s)}</text>'
+        for i, s in enumerate(p["lines"])
+    )
+    body = f"""
+<defs>{gradient("g", t, 26, 300)}</defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="{t['card']}" stroke="{t['faint']}"/>
+<circle class="pulse" cx="30" cy="33" r="4" fill="url(#g)"/>
+<text class="mono" x="44" y="38" font-size="12.5" letter-spacing="2" fill="{t['muted']}">{escape(p['n'])}  {escape(p['code'])}</text>
+<text class="mono" x="{W - 26}" y="38" font-size="15" text-anchor="end" fill="{t['muted']}">↗</text>
+<text class="sans" x="26" y="78" font-size="23" font-weight="600" fill="{t['text']}">{escape(p['title'])}</text>
+{lines}
+<text class="sans" x="26" y="178" font-size="30" font-weight="700" letter-spacing="-.5" fill="url(#g)">{escape(p['metric'])}</text>
+<text class="mono" x="26" y="200" font-size="11.5" fill="{t['muted']}">{escape(p['note'])}</text>
+"""
+    return svg(W, H, body, style, f"{p['code']}: {p['title']}. {' '.join(p['lines'])} {p['metric']}, {p['note']}.")
+
+
+# ---------------------------------------------------------------- leetcode
 def leetcode_stats() -> dict:
     """Solved counts straight from LeetCode, cached so a build works offline.
 
@@ -455,64 +183,55 @@ def leetcode_stats() -> dict:
     return stats
 
 
-def arena_svg() -> str:
-    W, H = 900, 250
-    st = leetcode_stats()
+def leetcode(t: dict, st: dict) -> str:
+    W, H = 830, 118
     easy, medium, hard, total = st["easy"], st["medium"], st["hard"], st["all"]
-    tough = round(100 * (medium + hard) / total) if total else 0
-    top = max(easy, medium, hard, 1)
-    bar_x, bar_w = 290, 270
+    x0, x1, gap = 250, 804, 6
+    span = x1 - x0 - 2 * gap
     style = """
-  .sweep { animation: sweep 3.5s ease-in-out infinite; }
-  @keyframes sweep { 0% { transform: translateX(-60px); opacity: 0; } 20% { opacity: .55; } 60%,100% { transform: translateX(360px); opacity: 0; } }
-  .big { animation: pulse 2.2s ease-in-out infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .75; } }
+  .sheen { animation: sheen 5s ease-in-out infinite; }
+  @keyframes sheen { from { transform: translateX(-120px); } 60%, to { transform: translateX(830px); } }
 """
-    bars = []
-    for i, (label, n, colour) in enumerate([("EASY", easy, GREEN), ("MEDIUM", medium, YELLOW), ("HARD", hard, PINK)]):
-        y = 62 + i * 46
-        w = max(8, bar_w * n / top)
-        bars.append(pixel_text(label, 196, y + 4, 2.4, colour))
-        bars.append(f'<rect x="{bar_x}" y="{y}" width="{bar_w}" height="24" fill="none" stroke="{DIM}" stroke-width="2" opacity="0.5"/>')
-        # blocky segments, like a health bar
-        seg = 12
-        for sx in range(0, int(w) - 4, seg):
-            bars.append(f'<rect x="{bar_x + 4 + sx}" y="{y + 4}" width="{min(seg - 3, w - 8 - sx)}" height="16" fill="{colour}"/>')
-        bars.append(f'<clipPath id="b{i}"><rect x="{bar_x}" y="{y}" width="{w}" height="24"/></clipPath>')
-        bars.append(f'<g clip-path="url(#b{i})"><rect class="sweep" style="animation-delay:{i * 0.4}s" x="{bar_x}" y="{y}" width="40" height="24" fill="#fff"/></g>')
-        bars.append(pixel_text(str(n), bar_x + bar_w + 18, y + 4, 2.4, colour))
+    segs, labels, clip = [], [], []
+    x = x0
+    for name, n in (("easy", easy), ("medium", medium), ("hard", hard)):
+        w = span * n / max(total, 1)
+        segs.append(f'<rect x="{x:.1f}" y="52" width="{w:.1f}" height="12" rx="6" fill="{t[name]}"/>')
+        clip.append(f'<rect x="{x:.1f}" y="52" width="{w:.1f}" height="12" rx="6"/>')
+        labels.append(f'<text class="mono" x="{x:.1f}" y="88" font-size="12.5" fill="{t["muted"]}">'
+                      f'<tspan fill="{t[name]}">{n}</tspan> {name}</text>')
+        x += w + gap
     body = f"""
-{pixel_text("LEETCODE", 36, 30, 2.4, DIM)}
-<g class="big">{pixel_text(str(total), 36, 70, 9, CYAN)}</g>
-{pixel_text("SOLVED", 36, 146, 3, CYAN)}
-{''.join(bars)}
-{pixel_text("BOSS KILLS: " + str(hard), 680, 70, 2, PINK)}
-{pixel_text(str(tough) + "% MED+HARD", 680, 100, 2, YELLOW)}
-{pixel_text(str(medium) + " MEDIUMS", 680, 130, 2, GREEN)}
-<rect x="36" y="{H - 58}" width="{W - 72}" height="1" fill="{DIM}" opacity="0.4"/>
-{pixel_text("UPDATED " + st["as_of"], 36, H - 42, 2, DIM)}
-{pixel_text("VIEW PROFILE ►", W - 36 - text_width("VIEW PROFILE ►", 2), H - 42, 2, VIOLET, "blink")}
+<defs>{gradient("g", t, 24, 200)}
+  <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="segs">{''.join(clip)}</clipPath>
+</defs>
+<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="14" fill="{t['card']}" stroke="{t['faint']}"/>
+<text class="mono" x="26" y="34" font-size="12.5" letter-spacing="2" fill="{t['muted']}">LEETCODE</text>
+<text class="sans" x="26" y="86" font-size="44" font-weight="700" letter-spacing="-1" fill="url(#g)">{total}</text>
+<text class="sans" x="{26 + 27 * len(str(total)) + 8}" y="86" font-size="16" fill="{t['muted']}">solved</text>
+{''.join(segs)}
+<g clip-path="url(#segs)"><rect class="sheen" x="0" y="52" width="120" height="12" fill="url(#band)"/></g>
+{''.join(labels)}
+<text class="mono" x="{W - 26}" y="34" font-size="11" text-anchor="end" fill="{t['muted']}">UPDATED {escape(st['as_of'])}</text>
 """
-    return frame(W, H, body, style, VIOLET)
+    return svg(W, H, body, style, f"LeetCode: {total} solved. {easy} easy, {medium} medium, {hard} hard. Updated {st['as_of']}.")
 
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    files = {
-        "title.svg": title_svg(),
-        "banner-quests.svg": banner_svg("QUEST LOG", ORANGE),
-        "banner-player.svg": banner_svg("PLAYER STATS", YELLOW),
-        "banner-inventory.svg": banner_svg("INVENTORY", GREEN),
-        "banner-arena.svg": banner_svg("PRACTICE ARENA", VIOLET),
-        "banner-guild.svg": banner_svg("JOIN MY PARTY", PINK),
-        "character.svg": character_svg(),
-        "continue.svg": continue_svg(),
-        "arena.svg": arena_svg(),
-    }
-    for q in QUESTS:
-        files[f"quest-{q['code'].lower()}.svg"] = quest_svg(q)
-    for name, svg in files.items():
-        (OUT / name).write_text(svg, encoding="utf-8")
+    st = leetcode_stats()
+    files = {}
+    for name, t in THEMES.items():
+        files[f"header-{name}.svg"] = header(t)
+        files[f"footer-{name}.svg"] = footer(t)
+        files[f"leetcode-{name}.svg"] = leetcode(t, st)
+        for p in PROJECTS:
+            files[f"card-{p['slug']}-{name}.svg"] = card(p, t)
+    for fname, text in files.items():
+        (OUT / fname).write_text(text, encoding="utf-8")
     print(f"wrote {len(files)} files to {OUT}")
 
 
