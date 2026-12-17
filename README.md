@@ -22,7 +22,7 @@ Final-year CSE (AI &amp; ML) student at VIT Chennai. I like the part of machine 
 
 <p>
   <a href="https://github.com/JNT-h04/ai-meeting-assistant"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-echo-dark.svg" /><img src="assets/card-echo-light.svg" width="49%" alt="ECHO, meeting assistant. Who said what, plus decisions and action items, each linked to the moment it was said. 99.0% of words on the right speaker, against 81.6% for Gemini." /></picture></a>
-  <a href="https://github.com/JNT-h04/fraud-detection-xgboost-lightgbm"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-sentinel-dark.svg" /><img src="assets/card-sentinel-light.svg" width="49%" alt="SENTINEL, fraud detection. XGBoost and LightGBM on 284,807 card transactions, tested on a later time period. PR-AUC 0.798, 90% precision." /></picture></a>
+  <a href="https://github.com/JNT-h04/fraud-detection-xgboost-lightgbm"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-sentinel-dark.svg" /><img src="assets/card-sentinel-light.svg" width="49%" alt="SENTINEL, fraud detection. XGBoost and LightGBM on 875,347 card transactions, tested on later weeks. PR-AUC rises from 0.51 to 0.63 once the card's fraud history is added." /></picture></a>
 </p>
 <p>
   <a href="https://github.com/JNT-h04/pharma-sales-forecasting"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-foresight-dark.svg" /><img src="assets/card-foresight-light.svg" width="49%" alt="FORESIGHT, pharma sales forecasting. 8 drug groups, a month ahead, 6 models compared walk-forward on a held-out year. Mean test MASE 0.949 for XGBoost, the best of 6." /></picture></a>
